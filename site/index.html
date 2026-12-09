@@ -341,7 +341,17 @@ function buildX() {
   const by = {};
   inStock.forEach(i => { const k = sheetName(i); by[k] = (by[k] || 0) + i.q; });
   const cats = Object.keys(by).map(k => ({ name: k, units: by[k] })).sort((a, b) => b.units - a.units);
-  const top = items.filter(i => i.s30 > 0).sort((a, b) => b.s30 - a.s30);
+  const top = items.filter(i => i.s30 > 0);
+  // Проданные за 30 дней серверы (сборки) — тоже в «Топ продаж»: по платформе, каждый сервер = 1 шт.
+  const bt = {}, from30 = Date.now() - 30 * 86400000;
+  (D.builds || []).forEach(b => {
+    if (!/продан/i.test(b.st) || !b.sd || !(new Date(b.sd).getTime() >= from30)) return;
+    const pl = (b.parts || []).find(p => p.l === 'Платформа');
+    const t = (pl ? pl.t.split('\n')[0].replace(/^\s*\d+\s*[×x]\s*/, '').trim() : '') || 'Сборка №' + b.no;
+    if (!bt[t]) { bt[t] = { n: '🛠 ' + t, s30: 0, bld: 1 }; top.push(bt[t]); }
+    bt[t].s30++;
+  });
+  top.sort((a, b) => b.s30 - a.s30);
   const demo = !D.ops;
   return {
     units: units, positions: inStock.length, low: low, cats: cats, top: top, sheetName: sheetName,
@@ -1030,7 +1040,7 @@ function salesHtml() {
   return '<div class="grid"><div class="card c6"><h3>Остатки по категориям<span>шт.</span></h3>' +
     X.cats.map(c => '<div class="part"><span style="color:var(--ink)">' + esc(c.name) + '</span><span style="flex:1;margin:0 12px;align-self:center"><div class="seg" style="margin:0"><i style="background:rgba(12,35,71,.06)"><b data-w="' + Math.round(c.units / mx * 100) + '"></b></i></div></span><span>' + c.units + '</span></div>').join('') + '</div>' +
     '<div class="card c6"><h3>Топ продаж за 30 дней<span>шт.</span></h3><div class="list">' +
-    (X.top.slice(0, 10).map(i => '<div class="it"><div class="t"><div class="n">' + esc(oneLine(i.n)) + '</div><div class="m">' + esc(X.sheetName(i)) + '</div></div><span class="q">' + i.s30 + '</span></div>').join('') || '<div class="empty">Пока нет данных</div>') + '</div></div></div>';
+    (X.top.slice(0, 10).map(i => '<div class="it"><div class="t"><div class="n">' + esc(oneLine(i.n)) + '</div><div class="m">' + esc(i.bld ? 'Серверы (сборки)' : X.sheetName(i)) + '</div></div><span class="q">' + i.s30 + '</span></div>').join('') || '<div class="empty">Пока нет данных</div>') + '</div></div></div>';
 }
 
 /* ---------- рисование и анимации ---------- */
