@@ -75,6 +75,14 @@
   @keyframes in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
   .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  .sday { margin-top: 14px; }
+  .sdh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 0 4px 8px; border-bottom: 1px solid var(--line); }
+  .sdh span { color: var(--hint); font-size: 13px; white-space: nowrap; }
+  .srow { display: flex; gap: 12px; align-items: flex-start; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+  .srow .st { color: var(--hint); font-size: 13px; min-width: 42px; padding-top: 1px; font-variant-numeric: tabular-nums; }
+  .srow .sn { flex: 1; min-width: 0; word-break: break-word; font-size: 14px; }
+  .srow .sm { color: var(--hint); font-size: 12px; margin-top: 2px; }
+  .srow .sq { font-weight: 600; white-space: nowrap; }
   .c4 { grid-column: span 4; } .c3 { grid-column: span 3; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
   .card { background: var(--card); border: 1px solid rgba(255,255,255,.7); border-radius: 24px; padding: 18px; box-shadow: var(--shadow); backdrop-filter: blur(14px);
     transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; animation: in .5s cubic-bezier(.2,.8,.2,1) both; }
@@ -1035,12 +1043,36 @@ document.addEventListener('input', e => {
   if (e.target.id === 'bcl') sb.client = e.target.value;
   if (e.target.id === 'bcm') sb.comment = e.target.value;
 });
+/* Журнал продаж по дням — с первой продажи (D.salesDays приходит с сервера при каждом обновлении, раз в минуту и после любой продажи) */
+let sdLimit = 30;
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const WDAYS = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+function dayTitle(key) {
+  const p = key.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]);
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const diff = Math.round((t - d) / 86400000);
+  const base = p[2] + ' ' + MONTHS[p[1] - 1] + (p[0] !== t.getFullYear() ? ' ' + p[0] : '');
+  return diff === 0 ? 'Сегодня, ' + base : diff === 1 ? 'Вчера, ' + base : base + ', ' + WDAYS[d.getDay()];
+}
+const plural = (n, a, b, c) => { const x = Math.abs(n) % 100, y = x % 10; return x > 10 && x < 20 ? c : y === 1 ? a : y >= 2 && y <= 4 ? b : c; };
+function salesDaysHtml() {
+  const days = D.salesDays || [];
+  if (!days.length) return '<div class="card c12"><h3>Продажи по дням</h3><div class="empty">Продаж пока нет</div></div>';
+  const first = days[days.length - 1], units = days.reduce((s, d) => s + d.u, 0), cnt = days.reduce((s, d) => s + d.n, 0);
+  const p = first.d.split('-');
+  return '<div class="card c12"><h3>Продажи по дням<span>с первой продажи ' + p[2] + '.' + p[1] + '.' + p[0] + ' · всего ' + units + ' шт., ' + cnt + ' ' + plural(cnt, 'продажа', 'продажи', 'продаж') + '</span></h3>' +
+    days.slice(0, sdLimit).map(d => '<div class="sday"><div class="sdh"><b>' + esc(dayTitle(d.d)) + '</b><span>' + d.u + ' шт. · ' + d.n + ' ' + plural(d.n, 'продажа', 'продажи', 'продаж') + '</span></div>' +
+      d.it.map(x => '<div class="srow"><span class="st">' + esc(x.h) + '</span><div class="sn"><div>' + (x.b ? '🛠 ' : '') + esc(oneLine(x.n)) + '</div>' +
+        '<div class="sm">' + esc([x.b ? 'Сервер · сборка №' + x.b : x.s, x.c, x.w ? 'продал ' + x.w : ''].filter(Boolean).join(' · ')) + '</div></div><span class="sq">' + x.q + ' шт</span></div>').join('') + '</div>').join('') +
+    (days.length > sdLimit ? '<div style="text-align:center;margin-top:14px"><button class="chip" data-sdmore="1">Показать ещё дни (осталось ' + (days.length - sdLimit) + ')</button></div>' : '') + '</div>';
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-sdmore]')) { sdLimit += 30; render(); } });
 function salesHtml() {
   const mx = Math.max.apply(null, X.cats.map(c => c.units)) || 1;
   return '<div class="grid"><div class="card c6"><h3>Остатки по категориям<span>шт.</span></h3>' +
     X.cats.map(c => '<div class="part"><span style="color:var(--ink)">' + esc(c.name) + '</span><span style="flex:1;margin:0 12px;align-self:center"><div class="seg" style="margin:0"><i style="background:rgba(12,35,71,.06)"><b data-w="' + Math.round(c.units / mx * 100) + '"></b></i></div></span><span>' + c.units + '</span></div>').join('') + '</div>' +
     '<div class="card c6"><h3>Топ продаж за 30 дней<span>шт.</span></h3><div class="list">' +
-    (X.top.slice(0, 10).map(i => '<div class="it"><div class="t"><div class="n">' + esc(oneLine(i.n)) + '</div><div class="m">' + esc(i.bld ? 'Серверы (сборки)' : X.sheetName(i)) + '</div></div><span class="q">' + i.s30 + '</span></div>').join('') || '<div class="empty">Пока нет данных</div>') + '</div></div></div>';
+    (X.top.slice(0, 10).map(i => '<div class="it"><div class="t"><div class="n">' + esc(oneLine(i.n)) + '</div><div class="m">' + esc(i.bld ? 'Серверы (сборки)' : X.sheetName(i)) + '</div></div><span class="q">' + i.s30 + '</span></div>').join('') || '<div class="empty">Пока нет данных</div>') + '</div></div>' + salesDaysHtml() + '</div>';
 }
 
 /* ---------- рисование и анимации ---------- */
