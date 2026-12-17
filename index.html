@@ -122,7 +122,11 @@
   .srow .st { color: var(--hint); font-size: 13px; min-width: 40px; padding-top: 1px; font-variant-numeric: tabular-nums; }
   .srow .sn { flex: 1; min-width: 0; word-break: break-word; }
   .srow .sm { color: var(--hint); font-size: 12px; margin-top: 2px; }
-  .srow .sq { font-weight: 600; white-space: nowrap; }
+  .srow .sq { font-weight: 700; white-space: nowrap; }
+  .pl { color: #1f9d55; } .mi { color: #d64545; }
+  .sdh em { font-style: normal; font-weight: 700; margin-left: 8px; }
+  .srow.in { box-shadow: inset 3px 0 0 #1f9d55; padding-left: 8px; } .srow.out { box-shadow: inset 3px 0 0 #d64545; padding-left: 8px; }
+  .sm b { font-weight: 600; }
   .card .chip { background: var(--sec); }
   .card .chip.on { background: var(--btn); color: var(--btn-text); }
   .aibox .row2 { display: flex; gap: 8px; margin-top: 8px; }
@@ -437,7 +441,7 @@ function fatal(msg) {
 /* ---------- вкладки ---------- */
 function renderTabs() {
   const ivN = D.inv ? invLeft().length : 0;
-  const t = [['stock', '📦 Склад'], ['low', '⚠️ Заканчивается'], ['inv', '🔎 Инвентаризация' + (ivN ? ' · ' + ivN : '')], ['sales', '📊 Продажи'], ['builds', '🛠 Сборки']];
+  const t = [['stock', '📦 Склад'], ['low', '⚠️ Заканчивается'], ['inv', '🔎 Инвентаризация' + (ivN ? ' · ' + ivN : '')], ['sales', '📊 Журнал'], ['builds', '🛠 Сборки']];
   if (canEdit()) t.push(['new', '➕ Новый']);
   $('tabs').innerHTML = t.map(([k, l]) => '<button class="tab' + (view === k ? ' on' : '') + '" data-tab="' + k + '">' + l + '</button>').join('');
 }
@@ -572,13 +576,25 @@ function dayTitle(key) {
   return diff === 0 ? 'Сегодня, ' + base : diff === 1 ? 'Вчера, ' + base : base + ', ' + WDAYS[d.getDay()];
 }
 const plural = (n, a, b, c) => { const x = Math.abs(n) % 100, y = x % 10; return x > 10 && x < 20 ? c : y === 1 ? a : y >= 2 && y <= 4 ? b : c; };
+/* Журнал по дням: 🟢 пришло (приход, новый товар, возврат) и 🔴 ушло (продажа, проданный сервер, списание). Пересчётов и деталей сборок тут нет. */
+const MV = { in: ['Приход', 1, 'принял'], new: ['Новый товар', 1, 'добавил'], ret: ['Возврат', 1, 'принял'],
+  sale: ['Продажа', 0, 'продал'], build: ['Продан сервер', 0, 'продал'], wo: ['Списано', 0, 'списал'] };
+let jf = 'all';   // фильтр журнала: all — всё, in — пришло, out — ушло
+const mvIn = x => !!(MV[x.k] || MV.sale)[1];
 function salesDaysHtml(days) {
   if (!days || !days.length) return '';
-  let h = '<h3>📅 Продажи по дням' + (reportDays ? '' : ' · с ' + dayTitle(days[days.length - 1].d).replace(/^(Сегодня|Вчера), /, '').replace(/, ..$/, '')) + '</h3>';
-  h += days.slice(0, dayLimit).map(d => '<div class="card sday"><div class="sdh"><b>' + esc(dayTitle(d.d)) + '</b><span>' + d.u + ' шт. · ' + d.n + ' ' + plural(d.n, 'продажа', 'продажи', 'продаж') + '</span></div>' +
-    d.it.map(x => '<div class="srow"><span class="st">' + esc(x.h) + '</span><div class="sn"><div>' + (x.b ? '🛠 ' : '') + esc(oneLine(x.n)) + '</div>' +
-      '<div class="sm">' + esc([x.b ? 'Сервер · сборка №' + x.b : x.s, x.c, x.w ? 'продал ' + x.w : ''].filter(Boolean).join(' · ')) + '</div></div><span class="sq">' + x.q + ' шт</span></div>').join('') + '</div>').join('');
-  if (days.length > dayLimit) h += '<div style="text-align:center"><button class="chip" data-moredays="1">Показать ещё дни (осталось ' + (days.length - dayLimit) + ')</button></div>';
+  const vis = days.map(d => { const it = d.it.filter(x => jf === 'all' || (jf === 'in') === mvIn(x));
+    return { d: d.d, it: it, p: it.filter(mvIn).reduce((s, x) => s + x.q, 0), m: it.filter(x => !mvIn(x)).reduce((s, x) => s + x.q, 0) }; }).filter(d => d.it.length);
+  let h = '<h3>📅 Журнал по дням' + (reportDays ? '' : ' · с ' + dayTitle(days[days.length - 1].d).replace(/^(Сегодня|Вчера), /, '').replace(/, ..$/, '')) + '</h3>' +
+    '<div class="chips">' + [['all', 'Всё'], ['in', '🟢 Пришло'], ['out', '🔴 Ушло']].map(([k, l]) => '<button class="chip' + (jf === k ? ' on' : '') + '" data-jf="' + k + '">' + l + '</button>').join('') + '</div>';
+  if (!vis.length) return h + '<div class="empty">' + (jf === 'in' ? 'Поступлений' : 'Расходов') + ' за этот период нет</div>';
+  h += vis.slice(0, dayLimit).map(d => '<div class="card sday"><div class="sdh"><b>' + esc(dayTitle(d.d)) + '</b><span>' +
+    (d.p ? '<em class="pl">+' + d.p + '</em>' : '') + (d.m ? '<em class="mi">−' + d.m + '</em>' : '') + ' шт.</span></div>' +
+    d.it.map(x => { const t = MV[x.k] || MV.sale, inn = t[1];
+      return '<div class="srow ' + (inn ? 'in' : 'out') + '"><span class="st">' + esc(x.h) + '</span><div class="sn"><div>' + (x.b ? '🛠 ' : '') + esc(oneLine(x.n)) + '</div>' +
+        '<div class="sm"><b class="' + (inn ? 'pl' : 'mi') + '">' + t[0] + '</b>' + esc([x.b ? ' · сборка №' + x.b : (x.s ? ' · ' + x.s : ''), x.c ? ' · ' + (inn && x.k !== 'ret' ? 'от ' : '') + x.c : '', x.x ? ' · ' + x.x : '', x.w ? ' · ' + t[2] + ' ' + x.w : ''].join('')) + '</div></div>' +
+        '<span class="sq ' + (inn ? 'pl' : 'mi') + '">' + (inn ? '+' : '−') + x.q + '</span></div>'; }).join('') + '</div>').join('');
+  if (vis.length > dayLimit) h += '<div style="text-align:center"><button class="chip" data-moredays="1">Показать ещё дни (осталось ' + (vis.length - dayLimit) + ')</button></div>';
   return h;
 }
 function salesHtml() {
@@ -586,20 +602,21 @@ function salesHtml() {
   let h = '<div class="chips">' + per.map(([d, l]) => '<button class="chip' + (reportDays === d ? ' on' : '') + '" data-days="' + d + '">' + l + '</button>').join('') + '</div>';
   if (report === 'loading' || !report) return h + '<div class="empty">' + (report ? 'Считаю…' : '') + '</div>';
   const s = report.sale, a = report.arrival;
-  if (!s.total_operations && !a.total_operations) return h + '<div class="empty">' + (report.days ? 'За ' + report.days + ' дн.' : 'Пока') + ' операций нет.<br>Статистика копится в листе «Журнал».</div>';
+  if (!s.total_operations && !a.total_operations && !(report.byday || []).length) return h + '<div class="empty">' + (report.days ? 'За ' + report.days + ' дн.' : 'Пока') + ' операций нет.<br>Статистика копится в листе «Журнал».</div>';
   h += '<div class="stat"><div class="card"><div class="big">' + s.total_units + '</div><div>продано, шт.<br>' + s.total_operations + ' операций</div></div>' +
     '<div class="card"><div class="big">' + a.total_units + '</div><div>пришло, шт.<br>' + a.total_operations + ' операций</div></div></div>';
+  h += salesDaysHtml(report.byday);
   const bs = Object.keys(s.by_sheet).sort((x, y) => s.by_sheet[y] - s.by_sheet[x]);
   if (bs.length) h += '<h3>Продажи по категориям</h3><div class="card">' + bs.map(k => '<div class="kv"><span>' + esc(k) + '</span><span>' + s.by_sheet[k] + ' шт.</span></div>').join('') + '</div>';
   if (s.top_items.length) h += '<h3>🏆 Топ продаж</h3><div class="card">' + s.top_items.slice(0, 15).map((x, i) =>
     '<div class="kv"><span>' + (i + 1) + '. ' + esc(oneLine(x.name)) + '</span><span>' + x.qty + ' шт</span></div>').join('') + '</div>';
   if (s.top_counterparties.length) h += '<h3>👤 Клиенты</h3><div class="card">' + s.top_counterparties.slice(0, 10).map(x =>
     '<div class="kv"><span>' + esc(x.name) + '</span><span>' + x.units + ' шт.</span></div>').join('') + '</div>';
-  h += salesDaysHtml(report.byday);
   return h;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-days]'); if (b) { loadReport(Number(b.dataset.days)); return; }
+  const f = e.target.closest('[data-jf]'); if (f) { jf = f.dataset.jf; dayLimit = 30; renderMain(); return; }
   if (e.target.closest('[data-moredays]')) { dayLimit += 30; renderMain(); }
 });
 
