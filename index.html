@@ -274,6 +274,12 @@
   .mrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 6px; border-bottom: 1px solid var(--sep); text-align: left; }
   .mrow:last-child { border-bottom: 0; } .mrow div { flex: 1; } .mrow b { display: block; font-size: 16px; } .mrow small { color: var(--hint); }
   @media (min-width: 760px) { .bnav { left: 50%; right: auto; width: 520px; margin-left: -260px; } }
+
+  /* проверка записи после обрыва связи */
+  #gbar { position: fixed; z-index: 70; left: 50%; top: calc(10px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 12px;
+    padding: 10px 10px 10px 16px; border-radius: 20px; background: #fff3dc; color: #6b3f00; font-size: 14px; line-height: 1.35; box-shadow: 0 12px 30px -10px rgba(90,50,0,.45); }
+  #gbar.hidden { display: none; }
+  #gbar button { flex: none; padding: 9px 14px; border-radius: 99px; background: #b45f00; color: #fff; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -290,6 +296,7 @@
 <nav class="bnav hidden" id="tabs"></nav>
 <div id="page" class="hidden"></div>
 <div id="shade" class="hidden"><div id="sheet"></div></div>
+<div id="gbar" class="hidden" role="status"><span><b>Проверяю, записалась ли операция…</b><br>Не повторяйте её: ответ появится сам, когда будет связь.</span><button id="gnow">Проверить</button></div>
 <div id="toast" class="hidden"></div>
 <input type="file" id="aiFile" accept="image/*" hidden>
 
@@ -348,8 +355,73 @@ function conf(it) { const ci = D.sheets[it.s].conf; return ci >= 0 && it.v[ci] !
 function qtyClass(q) { return q <= 0 ? 'zero' : (q <= D.lowQty ? 'low' : ''); }
 
 /* ---------- связь с таблицей ---------- */
+/* ---------- защита от двойной записи ----------
+   У каждой записи свой номер. Нет ответа (оборвалась связь) — не говорим «не вышло», а спрашиваем таблицу, записалась ли операция с этим номером.
+   Номер хранится в браузере до ответа: если страницу закрыли, проверим при следующем открытии. */
+const WRITES = /^(op|new|newsheet|update|inv|build|buildsell|buildedit|buildfinish|builddel)$/, PEND_KEY = 'sklad_mini_pend_v1';
+const pendAll = () => { try { return JSON.parse(localStorage.getItem(PEND_KEY) || '{}') || {}; } catch (e) { return {}; } };
+function pendSet(id, v) { try { const m = pendAll(); if (v) m[id] = v; else delete m[id]; localStorage.setItem(PEND_KEY, JSON.stringify(m)); } catch (e) {} }
+function newOid() { const a = new Uint8Array(12); crypto.getRandomValues(a); return Date.now().toString(36) + Array.from(a, x => ('0' + x.toString(16)).slice(-2)).join(''); }
+const pendName = p => p.action === 'op' ? OPS[p.code].name + ' ' + p.q + ' шт. — ' + oneLine(p.name).slice(0, 60)
+  : ({ new: 'Новый товар', newsheet: 'Новый раздел', update: 'Изменение данных', inv: 'Инвентаризация' })[p.action] || 'Сборка' + (p.no ? ' №' + p.no : '');
+let gBusy = false, gWait = 0, gKick = null;   // идёт запись; сколько операций проверяем; «проверить сейчас»
+function gBar() { $('gbar').classList.toggle('hidden', !gWait); }
+const gErr = (msg, code) => { const e = new Error(msg); if (code) e.code = code; return e; };
+async function guardSend(p, send) {
+  const quick = p.action === 'inv' && p.cmd === 'ok';   // «Всё верно» можно отмечать подряд
+  if (!quick && gBusy) throw gErr('Подождите: предыдущая операция ещё записывается.');
+  const id = newOid(), t = Date.now();
+  if (!quick) gBusy = true;
+  pendSet(id, { t: t, n: pendName(p) });
+  try {
+    try { const j = await send(Object.assign({}, p, { oid: id }), 60000); pendSet(id); return j; }
+    catch (e) { if (!e.net) { pendSet(id); throw e; } }
+    return await guardCheck(id, t, send);
+  } finally { if (!quick) gBusy = false; }
+}
+/* спрашиваем, пока не получим точный ответ */
+async function guardCheck(id, t, send) {
+  gWait++; gBar();
+  try {
+    for (let n = 0; ; n++) {
+      await new Promise(r => { const h = setTimeout(r, Math.min(10000, 1000 + n * 1500)); gKick = () => { clearTimeout(h); r(); }; });
+      let j;
+      try { j = await send({ action: 'opcheck', oid: id, age: Date.now() - t }, 40000); }
+      catch (e) {
+        if (e.code === 'auth' || e.code === 'noaccess') { gResumed = false; e.unk = true; e.message += ' Записалась ли последняя операция, проверим после входа.'; throw e; }   // номер остаётся
+        if (!e.net && /недоступно|Неизвестное действие/.test(e.message)) j = { state: 'lost' }; else continue;
+      }
+      pendSet(id);
+      if (j.state === 'done') return Object.assign({ ok: true }, j.out);
+      if (j.state === 'none') throw gErr(j.why || 'Не записалось: не было связи. Повторите операцию.');
+      throw gErr(j.state === 'partial' ? 'Операция могла записаться не полностью. Проверьте товар и «Журнал», прежде чем повторять.'
+        : 'Не удалось проверить, записалась ли операция. Посмотрите «Журнал», прежде чем повторять.', 'partial');
+    }
+  } finally { gWait--; gBar(); }
+}
+/* прошлое открытие страницы закончилось раньше ответа. Свежие номера не трогаем: их запрос может быть ещё в пути (или в соседней вкладке) */
+let gResumed = false;
+function guardResume(send) {
+  if (gResumed) return; gResumed = true;
+  const m = pendAll();
+  Object.keys(m).forEach(id => setTimeout(async () => {
+    if (!pendAll()[id]) return;   // ответ уже получен
+    let msg;
+    try { await guardCheck(id, m[id].t, send); msg = '✅ Прошлая операция записалась: ' + m[id].n; }
+    catch (e) { if (e.code === 'auth' || e.code === 'noaccess') { gResumed = false; return; }
+      msg = '⚠️ ' + m[id].n + '. ' + (e.code === 'partial' ? e.message : 'Прошлая операция не записалась. Повторите, если нужно.'); }
+    toast(msg, 9000); refresh(true);
+  }, Math.max(0, 75000 - (Date.now() - m[id].t))));
+}
+window.addEventListener('online', () => { if (gKick) gKick(); });
+document.addEventListener('click', e => { if (e.target.closest('#gnow') && gKick) gKick(); });
+
+const miniSend = (p, ms) => apiRaw(p.action, p, ms);
 async function api(action, payload, timeoutMs) {
   if (DEMO) return demoApi(action, payload || {});
+  return WRITES.test(action) ? guardSend(Object.assign({ action: action }, payload), miniSend) : apiRaw(action, payload, timeoutMs);
+}
+async function apiRaw(action, payload, timeoutMs) {
   const body = JSON.stringify(Object.assign({ action: action, initData: tg.initData }, payload || {}));
   const ctl = timeoutMs && window.AbortController ? new AbortController() : null;
   const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : 0;
@@ -358,11 +430,12 @@ async function api(action, payload, timeoutMs) {
     res = await fetch(API_URL + '?api=1', { method: 'POST', body: body, signal: ctl ? ctl.signal : undefined });
   } catch (e) {
     clearTimeout(timer);
-    throw new Error(ctl && ctl.signal.aborted ? 'Сервер не ответил за ' + Math.round(timeoutMs / 1000) + ' секунд. Попробуйте ещё раз или напишите P/N текстом.' : 'Нет связи с таблицей. Проверьте интернет.');
+    const x = new Error(ctl && ctl.signal.aborted ? 'Сервер не ответил за ' + Math.round(timeoutMs / 1000) + ' секунд. Попробуйте ещё раз или напишите P/N текстом.' : 'Нет связи с таблицей. Проверьте интернет.');
+    x.net = true; throw x;   // net: точного ответа нет
   }
-  clearTimeout(timer);
   let j;
-  try { j = await res.json(); } catch (e) { throw new Error('Таблица ответила с ошибкой. Попробуйте ещё раз.'); }
+  try { j = await res.json(); } catch (e) { const x = new Error('Таблица ответила с ошибкой. Попробуйте ещё раз.'); x.net = true; throw x; }
+  finally { clearTimeout(timer); }
   if (!j.ok) { const err = new Error(j.error || 'Ошибка'); err.code = j.code; throw err; }
   return j;
 }
@@ -400,6 +473,7 @@ async function refresh(silent) {
     delete j.ok;
     setData(j); saveCache(); lastFull = Date.now();
     reportSilent();
+    if (!DEMO) guardResume(miniSend);
     if (!silent) toast('✅ Склад обновлён', 1500);
   } catch (e) {
     if (e.code === 'auth' || e.code === 'noaccess') { clearCache(); D = null; fatal(e.message); }
@@ -449,7 +523,7 @@ document.addEventListener('visibilitychange', () => {
 });
 /* Подстраховка: раз в минуту (пока окно открыто) полностью перечитываем склад — как сайт. */
 setInterval(() => {
-  if (document.hidden || !D || DEMO || syncing || opPending || invBusy || Date.now() - lastFull < 55000) return;
+  if (document.hidden || !D || DEMO || syncing || opPending || invBusy || gBusy || Date.now() - lastFull < 55000) return;
   if (view === 'new' || (view === 'builds' && bview === 'new')) return;   // форму «Новый» не трогаем
   lastFull = Date.now(); refresh(true);
 }, 5000);
@@ -758,7 +832,9 @@ function goBack() {
 }
 async function busy(btn, fn) {
   const t = btn.textContent; btn.disabled = true; btn.textContent = 'Записываю…';
-  try { await fn(); } catch (e) { haptic('error'); toast('⚠️ ' + e.message, 5000); btn.disabled = false; btn.textContent = t;
+  try { await fn(); } catch (e) { haptic('error');
+    if (e.code === 'partial') { closeSheet(); toast('⚠️ ' + e.message, 9000); refresh(true); return; }   // могла записаться наполовину — перечитываем таблицу
+    toast('⚠️ ' + e.message, 5000); btn.disabled = false; btn.textContent = t;
     if (/изменилась|не найден/i.test(e.message)) refresh(true); }
 }
 
@@ -934,9 +1010,10 @@ function openOp(code) {
       opPending = false; renderItem(); renderMain(); saveCache();
       haptic('success'); toast(j.message);
     } catch (e) {
+      if (e.code === 'partial') { opPending = false; haptic('error'); toast('⚠️ ' + e.message, 9000); await refresh(true); return; }
       it.q = prev.q; it.s30 = prev.s30; it.s60 = prev.s60; it.ck = prev.ck;
       opPending = false; renderItem(); renderMain();
-      haptic('error'); toast('⚠️ ' + e.message + ' Остаток возвращён.', 6000);
+      haptic('error'); toast('⚠️ ' + e.message + (e.unk ? '' : ' Остаток возвращён.'), 6000);
       if (/изменилась|не найден/i.test(e.message)) refresh(true);
     }
   });
