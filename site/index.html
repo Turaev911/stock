@@ -307,6 +307,92 @@
     .top h1 { font-size: 28px; }
     .card { border-radius: 26px; padding: 16px; }
   }
+
+  /* ===== Новый вид: подписи в меню, рабочий «Обзор», склад таблицей, понятные цвета действий ===== */
+  :root { --in: #15803d; }
+  .card:hover { transform: none; box-shadow: var(--edge), var(--shadow); }
+  .nb .l { display: none; } .nb.more { display: none; }
+  .search svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--hint); stroke-width: 2.2; stroke-linecap: round; }
+  @media (min-width: 1100px) {
+    .shell { grid-template-columns: 220px minmax(0, 1fr); }
+    nav.side { border-radius: 30px; padding: 16px 12px; align-items: stretch; gap: 4px; }
+    .logo { margin: 0 0 14px 4px; }
+    .nb { width: 100%; height: 46px; border-radius: 16px; display: flex; align-items: center; gap: 12px; padding: 0 12px; font-weight: 600; font-size: 14px; }
+    .nb:hover { transform: none; } .nb::after { display: none; }
+    .nb .l { display: block; } .nb .l.s { display: none; }
+    .nb .badge { position: static; margin-left: auto; box-shadow: none; }
+  }
+  .badge { background: #e07b00; }
+
+  /* обзор */
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .kpi { text-align: left; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; width: 100%; }
+  .kpi h3 { margin-bottom: 6px; } .kpi .big { font-size: 34px; }
+  button.kpi { transition: transform .2s; } button.kpi:hover { transform: translateY(-2px); }
+  .big.in { color: var(--in); } .big.out { color: var(--accent); } .big.warn { color: #c96a00; } .big.dr { color: #6a4bd6; }
+  .acts { display: flex; gap: 10px; flex-wrap: wrap; }
+  .act { flex: 1; min-width: 150px; padding: 0 10px; white-space: nowrap; height: 52px; border-radius: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px;
+    background: var(--glass); border: 1px solid rgba(255,255,255,.6); box-shadow: var(--edge), var(--shadow); transition: transform .15s; }
+  .act svg { flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .act:active { transform: scale(.97); } .act.main { background: var(--accent); color: #fff; }
+  .hb { display: grid; grid-template-columns: 110px minmax(0, 1fr) 56px; gap: 12px; align-items: center; padding: 5px 0; font-size: 14px; }
+  .hb i { height: 8px; border-radius: 99px; background: rgba(12,35,71,.07); overflow: hidden; } .hb i b { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); transition: width .8s; }
+  .hb span:last-child { text-align: right; font-weight: 700; } .hb span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .noanim .hb i b { transition: none; }
+
+  /* склад таблицей */
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .tools .sum { flex: 1; font-weight: 700; font-size: 16px; min-width: 150px; } .tools .sum small { font-weight: 400; color: var(--hint); font-size: 13px; margin-left: 6px; }
+  .th, .tr { display: grid; grid-template-columns: minmax(0, 1fr) 170px 96px var(--pw, 0px) 92px 76px 38px; gap: 12px; align-items: center; }
+  .th { padding: 0 8px 9px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--hint); font-weight: 600; }
+  .th button { text-align: inherit; font-weight: 600; color: var(--hint); white-space: nowrap; } .th button:hover, .th button.on { color: var(--accent); }
+  .th .r, .tr .r { text-align: right; } .tr .c { font-size: 13px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tr .c.nil { color: #a9b6c9; } .tr .q { justify-self: end; } .th .r:nth-last-child(2) { padding-right: 6px; }
+  .th.nop > .pc, .tr.nop > .pc { display: none; }
+  .th.nop, .tr.nop { grid-template-columns: minmax(0, 1fr) 170px 96px 92px 76px 38px; }
+
+  /* карточка: два главных действия разного цвета, остальные — тише */
+  #det .opsrow { display: grid; grid-template-columns: repeat(6, 1fr); }
+  #det .opb { grid-column: span 2; height: 42px; border-radius: 999px; font-weight: 600; font-size: 14px; background: rgba(12,35,71,.07); }
+  #det .opb.big2 { grid-column: span 3; height: 50px; font-size: 16px; font-weight: 700; color: #fff; }
+  #det .opb.sale, .pbtn.sale { background: var(--accent); } #det .opb.in, .pbtn.in { background: var(--in); } .pbtn.wo { background: var(--bad); }
+  .pbtn.in { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 20px -10px rgba(21,128,61,.8); } .pbtn.wo { box-shadow: none; }
+
+  /* сборки: форма на всю страницу */
+  .bhead { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .bhead .chips { margin: 0; } .bhead .pbtn { flex: none; height: 44px; padding: 0 20px; }
+  .bback { color: var(--accent); font-weight: 600; padding: 2px 4px 12px; }
+  .bform { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+  .bform .card { padding: 14px 16px; } .bnote { margin-bottom: 12px; } .bnote b { font-size: 16px; } .bnote .sub b { font-size: inherit; } .bnote .sub { margin-top: 4px; }
+  .bslots { display: grid; gap: 10px; } .bsh { display: flex; justify-content: space-between; align-items: center; } .bsh small { color: var(--hint); font-weight: 400; }
+  .badd { color: var(--accent); font-weight: 600; padding: 6px 12px; border-radius: 99px; background: rgba(10,122,255,.09); }
+  .bslot .bpart:last-child { border-bottom: 0; padding-bottom: 0; } .bside { position: sticky; top: 16px; } .bcol { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; } .bcol button { flex: none; }
+  .bside .lbl { font-size: 13px; color: var(--hint); margin: 12px 2px 5px; } .bside .preview { margin: 14px 2px 0; } .sbtn:disabled { opacity: .45; cursor: default; }
+  .bside .inp { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.85); outline: 0; font: inherit; color: var(--ink); }
+  .bside .inp:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,122,255,.18); }
+  #det .bsr { max-height: 56vh; margin-top: 10px; } .bpick { flex: none; }
+  @media (max-width: 900px) { .bform { grid-template-columns: minmax(0, 1fr); } .bside { position: static; } .bhead .pbtn { width: 100%; }
+    .bhead .chips { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; } .bhead .chip { flex: none; } }
+
+  @media (max-width: 1099px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) {
+    .th { display: none; } .tr, .tr.nop { display: flex; } .tr .c { display: none; }
+  }
+  @media (max-width: 760px) {
+    nav.side { height: 70px; padding: 0 6px; border-radius: 26px; background: rgba(240,247,255,.86); }
+    .nb { width: auto; flex: 1; height: 58px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+    .nb .l { display: block; font-size: 11px; font-weight: 600; line-height: 1; } .nb .l.f { display: none; } .nb .l.s { display: block; }
+    .nb.on { background: rgba(10,122,255,.13); color: var(--accent); box-shadow: none; }
+    .nb.side2 { display: none; } .nb.more { display: flex; } .badge { top: 3px; right: 10px; }
+    .kpis { gap: 10px; } .kpi { padding: 14px; } .kpi h3 { font-size: 13px; } .kpi .big { font-size: 28px; }
+    .grid { gap: 12px; } .act { min-width: calc(50% - 5px); height: 48px; font-size: 14px; gap: 6px; padding: 0 6px; }
+    .chips.cats { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 8px; padding: 2px 12px 10px; scrollbar-width: none; } .chips.cats::-webkit-scrollbar { display: none; }
+    .chips.cats .chip { flex: none; }
+    .tools { gap: 6px; } .tools .sum { flex-basis: 100%; } .tools .chip { padding-left: 10px; padding-right: 10px; font-size: 13px; white-space: nowrap; }
+    .hb { grid-template-columns: 92px minmax(0, 1fr) 46px; }
+    #det { align-items: flex-end; padding: 0; } #det .box { max-width: none; border-radius: 28px 28px 0 0; max-height: 92vh; }
+    #toast { bottom: 96px; width: max-content; }
+  }
 </style>
 </head>
 <body>
@@ -315,7 +401,7 @@
   <main>
     <div class="top">
       <h1 id="title">Обзор<small id="sub"></small></h1>
-      <label class="search">🔎<input id="q" type="search" placeholder="Модель, P/N, объём…" autocomplete="off"></label>
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="q" type="search" placeholder="Модель, P/N, объём…" autocomplete="off"></label>
       <button class="topbtn hidden" id="refresh" title="Обновить данные">⟳</button>
       <div class="who"><div class="ava" id="ava">?</div><span id="whoName"></span></div>
       <button class="topbtn hidden" id="logout" title="Выйти с сайта">Выйти</button>
@@ -364,6 +450,7 @@ function buildX() {
     bt[t].s30++;
   });
   top.sort((a, b) => b.s30 - a.s30);
+  low.sort((a, b) => b.s60 - a.s60 || a.q - b.q);   // сначала то, что лучше продаётся
   const demo = !D.ops;
   return {
     units: units, positions: inStock.length, low: low, cats: cats, top: top, sheetName: sheetName,
@@ -394,15 +481,18 @@ const ICONS = {
   chart: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
   check: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
 };
-const PAGES = [['home', 'Обзор', 'home'], ['stock', 'Склад', 'box'], ['low', 'Заканчивается', 'alert'], ['inv', 'Инвентаризация', 'check'], ['builds', 'Сборки', 'tools'], ['sales', 'Журнал', 'chart']];
+const PAGES = [['home', 'Обзор', 'home'], ['stock', 'Склад', 'box'], ['sales', 'Журнал', 'chart'], ['builds', 'Сборки', 'tools'], ['low', 'Заканчивается', 'alert'], ['inv', 'Инвентаризация', 'check']];
+const SIDE2 = ['low', 'inv'];   // на телефоне эти разделы открываются через «Ещё»
 let page = 'home', cat = -1, query = '', lastPage = '';
 let showZero = false, limit = 150;   // показывать и позиции с нулём; сколько строк показано сейчас
 function renderNav() {
   const lowN = X.low.length, invN = D.inv ? invLeft().length : 0;
   $('nav').innerHTML = '<div class="logo">//</div>' + PAGES.map(([k, l, ic]) =>
-    '<button class="nb' + (page === k ? ' on' : '') + '" data-tip="' + l + '" data-p="' + k + '" aria-label="' + l + '"><svg viewBox="0 0 24 24">' + ICONS[ic] + '</svg>' +
+    '<button class="nb' + (page === k ? ' on' : '') + (SIDE2.indexOf(k) >= 0 ? ' side2' : '') + '" data-tip="' + l + '" data-p="' + k + '" aria-label="' + l + '"><svg viewBox="0 0 24 24">' + ICONS[ic] + '</svg><span class="l">' + l + '</span>' +
     (k === 'low' && lowN ? '<span class="badge">' + lowN + '</span>' : '') +
-    (k === 'inv' && invN ? '<span class="badge" style="background:var(--accent)">' + invN + '</span>' : '') + '</button>').join('') + '<div class="sp"></div>';
+    (k === 'inv' && invN ? '<span class="badge" style="background:var(--accent)">' + invN + '</span>' : '') + '</button>').join('') +
+    '<button class="nb more' + (SIDE2.indexOf(page) >= 0 ? ' on' : '') + '" data-menu aria-label="Ещё"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></svg><span class="l">Ещё</span>' +
+    (invN ? '<span class="badge" style="background:var(--accent)">' + invN + '</span>' : '') + '</button><div class="sp"></div>';
 }
 document.addEventListener('click', e => {
   // окно позиции: операции, новый раздел
@@ -410,6 +500,9 @@ document.addEventListener('click', e => {
   const stp = e.target.closest('[data-step]'); if (stp) { const i = $('opq'); i.value = Math.max(0, (Math.floor(Number(i.value)) || 0) + Number(stp.dataset.step)); updOp(); return; }
   if (e.target.closest('[data-opback]')) { detMode = 'card'; renderDet(); return; }
   if (e.target.closest('#opok')) { doOp(); return; }
+  if (e.target.closest('[data-menu]')) { openMenu(); return; }
+  if (e.target.closest('[data-find]')) { go('stock'); $('q').focus(); return; }
+  const so = e.target.closest('[data-sort]'); if (so) { const k = so.dataset.sort; sortDir = sortKey === k ? -sortDir : (k === 'n' ? 1 : -1); sortKey = k; render(); return; }
   if (e.target.closest('[data-newcat]')) { openNewCat(); return; }
   const ni = e.target.closest('[data-newitem]'); if (ni) { openNewItem(ni.dataset.newitem === '' ? -1 : Number(ni.dataset.newitem)); return; }
   if (e.target.closest('#niok')) { doNewItem(); return; }
@@ -417,7 +510,7 @@ document.addEventListener('click', e => {
   const ivo = e.target.closest('[data-ivok]'); if (ivo) { e.stopPropagation(); invOk(Number(ivo.dataset.ivok)); return; }
   const ivc = e.target.closest('[data-inv]'); if (ivc) { invAsk(ivc.dataset.inv, ivc.dataset.sheet || ''); return; }
   if (e.target.closest('#ivgo')) { invDo(); return; }
-  const b = e.target.closest('[data-p]'); if (b) { go(b.dataset.p); return; }
+  const b = e.target.closest('[data-p]'); if (b) { if (b.dataset.bf) { bFilter = b.dataset.bf; bView = 'list'; bEditB = null; } go(b.dataset.p); return; }
   const c = e.target.closest('[data-cat]'); if (c) { cat = Number(c.dataset.cat); limit = 150; render(); return; }
   if (e.target.closest('[data-zero]')) { showZero = !showZero; limit = 150; render(); return; }
   if (e.target.closest('[data-more]')) { limit += 150; render(); return; }
@@ -429,7 +522,14 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeDet();
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.it) openDet(Number(e.target.dataset.it));
 });
-function go(p) { page = p; query = ''; limit = 150; $('q').value = ''; location.hash = p; render(); window.scrollTo(0, 0); }
+function openMenu() {
+  detKey = null; detMode = 'menu';
+  $('det').innerHTML = '<div class="card box"><button class="x" data-close aria-label="Закрыть">✕</button><div class="dt">Ещё</div><div class="list">' +
+    [['low', 'Заканчивается', X.low.length + ' поз. — пора докупить'], ['inv', 'Инвентаризация', D.inv ? 'идёт, не проверены: ' + invLeft().length : 'сейчас не идёт']].map(([k, l, m]) =>
+      '<button class="it" data-p="' + k + '" data-close><div class="t"><div class="n" style="font-weight:600">' + l + '</div><div class="m">' + m + '</div></div><span style="color:var(--hint)">›</span></button>').join('') + '</div></div>';
+  $('det').classList.remove('hidden');
+}
+function go(p) { closeDet(); page = p; query = ''; limit = 150; $('q').value = ''; location.hash = p; render(); window.scrollTo(0, 0); }
 window.addEventListener('hashchange', () => { const p = location.hash.slice(1); if (PAGES.some(x => x[0] === p) && p !== page) { page = p; render(); } });
 $('q').addEventListener('input', e => { query = e.target.value; limit = 150; if (query.trim() && page !== 'stock') { page = 'stock'; } render(); });
 
@@ -480,10 +580,8 @@ function refreshDet() {
   if (detMode === 'card') renderDet();
   else if (detMode === 'op') { if (!curItem()) closeDet(); else updOp(); }
   else if (detMode === 'bcard') renderBCard();
-  else if (sb && sb.no && /^b(edit|conf)$/.test(detMode) && !bBusy) {   // открытую на правку сборку изменили на другом экране
-    const b = (D.builds || []).find(x => x.no === sb.no);
-    if (!b || isSoldB(b) || isDraftBS(b) !== isDraftBS(sb)) { closeDet(); toast('Сборку изменили на другом экране — откройте её заново.'); }
-  }
+  else if (detMode === 'bpick') drawBSearch();
+  bSyncS();
 }
 function renderDet() {
   const it = curItem(); if (!it) { closeDet(); return; }
@@ -501,13 +599,13 @@ function renderDet() {
     (opBusy ? '<div class="pend">⏳ Записываю в таблицу…</div>' : '') +
     (invRecOf(it) ? '<div class="sub" style="margin-top:8px">Инвентаризация' + (invE(it) ? '' : ' (завершена)') + ': ' + (it.ck ? '<span class="ivtag">✔ проверен</span>' : '<span class="ivtag wait">⏳ ещё не проверен</span>') +
       (!it.ck && canEdit() && invE(it) ? ' <button class="ivok" data-ivok="' + idx + '" style="margin-left:6px">✔ Всё верно, ' + Math.max(0, it.q) + ' шт.</button>' : '') + '</div>' : '') +
-    (canEdit() ? '<div class="opsrow">' + Object.keys(OPS).map(c => '<button class="chip' + (c === 'sale' || c === 'in' ? ' on' : '') + '" data-op="' + c + '">' + OPS[c].name + '</button>').join('') + '</div>' : '') +
+    (canEdit() ? '<div class="opsrow">' + Object.keys(OPS).map(c => '<button class="opb' + (c === 'sale' || c === 'in' ? ' big2 ' + c : '') + '" data-op="' + c + '">' + OPS[c].name + '</button>').join('') + '</div>' : '') +
     (conf ? '<h4>Конфигурация</h4><div class="conf">' + esc(conf) + '</div>' : '') +
     (rows ? '<h4>Все данные из таблицы</h4>' + rows : '') +
     '<button class="chip" id="cp" style="margin-top:14px">📋 Скопировать название</button></div>';
   $('cp').addEventListener('click', () => copyName(idx));
 }
-function closeDet() { $('det').classList.add('hidden'); detKey = null; detMode = ''; sb = null; bNo = 0; }
+function closeDet() { if (bBusy) return; $('det').classList.add('hidden'); detKey = null; detMode = ''; bNo = 0; }
 
 /* ---------- изменение остатка с сайта (тот же путь, что в мини-приложении: проверка, запись в таблицу и «Журнал») ---------- */
 function openOp(code) {
@@ -521,7 +619,7 @@ function openOp(code) {
     '<div class="stepper"><button data-step="-1" aria-label="Меньше">−</button><input id="opq" type="number" inputmode="numeric" min="0" value="' + (code === 'cnt' ? Math.max(0, it.q) : 1) + '"><button data-step="1" aria-label="Больше">+</button></div>' +
     '<div class="lbl">' + op.extra + '</div><input id="opx" class="inp" maxlength="200" autocomplete="off">' +
     '<div class="preview" id="opp"></div>' +
-    '<div class="btns"><button class="sbtn" data-opback>Назад</button><button class="pbtn" id="opok">Подтвердить</button></div></div>';
+    '<div class="btns"><button class="sbtn" data-opback>Назад</button><button class="pbtn ' + code + '" id="opok">Подтвердить</button></div></div>';
   $('opq').addEventListener('input', updOp);
   $('opq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doOp(); } });
   $('opx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doOp(); } });
@@ -537,6 +635,7 @@ function updOp() {
     (after < 0 ? '<br><span style="color:var(--bad)">На складе только ' + it.q + ' шт.</span>' : '') +
     (lock ? '<br><span style="color:var(--bad)">' + rsv + ' шт. зарезервировано в черновиках сборок (' + rb.map(x => '№' + x.no).join(', ') + '). Свободно: ' + Math.max(0, it.q - rsv) + ' шт.</span>' : '') : '';
   $('opok').disabled = !ok || after < 0 || lock || opBusy;
+  $('opok').textContent = !ok ? 'Подтвердить' : ({ sale: 'Продать', in: 'Принять', ret: 'Вернуть', wo: 'Списать', cnt: 'Записать' })[detOp] + ' ' + q + ' шт.';
 }
 /* Остаток меняется на экране СРАЗУ (не ждём таблицу); если запись не прошла — возвращаем прежнее число и говорим об ошибке. */
 async function doOp() {
@@ -755,43 +854,69 @@ function todayIdx() { return (new Date().getDay() + 6) % 7; }
 
 function homeHtml() {
   const t = todayIdx(), maxW = Math.max.apply(null, X.week) || 1;
-  const tot = X.cats.reduce((s, c) => s + c.units, 0) || 1;
-  const topCats = X.cats.slice(0, 4);
-  const d = new Date(), mon = new Date(d); mon.setDate(d.getDate() - t);
-  const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+  const d = new Date(), key = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  const day = (D.salesDays || []).find(x => x.d === key) || { it: [] };
+  const sum = ks => day.it.filter(x => ks.indexOf(x.k) >= 0).reduce((s, x) => s + x.q, 0), cnt = ks => day.it.filter(x => ks.indexOf(x.k) >= 0).length;
+  const SOLD = ['sale', 'build'], CAME = ['in', 'new', 'ret'];
+  const drafts = (D.builds || []).filter(isDraftBS).length, ready = (D.builds || []).filter(b => bStat(b)[0] === 'built').length;
   const sv = d => '<svg viewBox="0 0 24 24">' + d + '</svg>';
   const opIco = {
-    sale: ['out', sv('<path d="M7 17L17 7"/><path d="M9 7h8v8"/>')],                                   // продажа — стрелка «ушло»
-    in: ['in', sv('<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>')],                 // приход — стрелка «на склад»
-    build: ['bld', sv(ICONS.tools)],                                                                    // сборка — ключ
-    other: ['oth', sv('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>')],               // прочее — карандаш
+    sale: ['out', sv('<path d="M7 17L17 7"/><path d="M9 7h8v8"/>')],
+    in: ['in', sv('<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>')],
+    build: ['bld', sv(ICONS.tools)],
+    other: ['oth', sv('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>')],
   };
+  const kpi = (title, val, cls, sub, attr) => '<button class="card kpi" ' + attr + '><h3>' + title + '</h3><div class="big ' + cls + '"><span data-count="' + val + '">0</span></div><div class="sub">' + sub + '</div></button>';
+  const ops = n => n + ' ' + plural(n, 'операция', 'операции', 'операций');
+  const cats = X.cats.slice(0, 6), mx = cats.length ? cats[0].units : 1;
   return '<div class="grid">' +
-    '<div class="card hero c8"><h2>Склад AI PRO SERVER — <em>всё под контролем</em></h2>' +
-      '<p>' + X.positions + ' позиций в наличии, ' + X.units + ' шт. Продажи, приходы и сборки — в одном месте.</p>' +
-      '<button class="btn" data-p="builds">🛠 Собрать сервер</button></div>' +
-    '<div class="card c4"><h3>' + months[d.getMonth()] + ', ' + d.getFullYear() + '<span>сегодня</span></h3><div class="cal">' +
-      DAYS.map(x => '<span>' + x + '</span>').join('') +
-      DAYS.map((x, i) => { const dd = new Date(mon); dd.setDate(mon.getDate() + i); return '<b class="' + (i === t ? 'today' : '') + '">' + dd.getDate() + '</b>'; }).join('') + '</div></div>' +
+    '<div class="kpis c12">' +
+      kpi('Продано сегодня', sum(SOLD), 'out', ops(cnt(SOLD)), 'data-p="sales"') +
+      kpi('Пришло сегодня', sum(CAME), 'in', ops(cnt(CAME)), 'data-p="sales"') +
+      kpi('Заканчивается', X.low.length, 'warn', 'позиций, осталось ' + (D.lowQty || 2) + ' или меньше', 'data-p="low"') +
+      kpi('Черновики сборок', drafts, 'dr', 'готовых на складе: ' + ready, 'data-p="builds" data-bf="draft"') + '</div>' +
+    '<div class="acts c12"><button class="act' + (canEdit() ? ' main' : '') + '" data-find>' + sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>') + (canEdit() ? 'Продать / принять' : 'Найти товар') + '</button>' +
+      (canEdit() ? '<button class="act" data-newitem="">' + sv('<path d="M12 5v14M5 12h14"/>') + 'Новый товар</button>' +
+        '<button class="act" data-bnew>' + sv(ICONS.tools) + 'Собрать сервер</button>' : '') +
+      '<button class="act" data-p="inv">' + sv(ICONS.check) + 'Инвентаризация</button></div>' +
 
-    '<div class="card c3 half"><h3>Всего штук</h3><div class="big"><span data-count="' + X.units + '">0</span><small>шт.</small></div><div class="sub">' + X.positions + ' позиций на складе</div></div>' +
-    '<div class="card c3 half"><h3>Продано за 30 дней</h3><div class="big"><span data-count="' + X.sold30 + '">0</span><small>шт.</small></div><div class="sub">пришло: ' + X.arrived30 + ' шт.</div></div>' +
-    '<div class="card c6"><h3>Что на складе<span>по категориям</span></h3><div class="seg">' +
-      topCats.map(c => '<i><b data-w="' + Math.max(8, Math.round(c.units / topCats[0].units * 100)) + '"></b></i>').join('') + '</div><div class="leg">' +
-      topCats.map(c => '<span>' + esc(c.name) + ' <b>' + c.units + '</b></span>').join('') + '</div></div>' +
+    '<div class="card c7"><h3>Последние операции<span>из журнала</span></h3><div class="list">' +
+      (X.ops.slice(0, 6).map(o => '<div class="it"><div class="ico ' + opIco[o.k][0] + '">' + opIco[o.k][1] + '</div><div class="t"><div class="n">' + esc(o.what) + '</div><div class="m">' +
+        esc(o.who) + (o.cl ? ' · ' + esc(o.cl) : '') + ' · ' + esc(o.ago) + '</div></div></div>').join('') || '<div class="empty">Операций пока нет</div>') + '</div></div>' +
+    '<div class="card c5"><h3>Заканчивается<span>сначала то, что продаётся</span></h3><div class="list">' +
+      (X.low.slice(0, 5).map(i => '<button class="it" data-it="' + D.items.indexOf(i) + '"><div class="t"><div class="n">' + esc(oneLine(i.n)) + '</div><div class="m">' + esc(X.sheetName(i)) +
+        (i.s60 ? ' · продано за 60 дн.: ' + i.s60 : '') + '</div></div><span class="q low">' + i.q + '</span></button>').join('') || '<div class="sub">Всё в достатке</div>') +
+      '</div>' + (X.low.length > 5 ? '<button class="chip" data-p="low" style="margin-top:12px">Показать все ' + X.low.length + '</button>' : '') + '</div>' +
 
     '<div class="card c5"><h3>Продажи за неделю<span>шт. по дням</span></h3><div class="bars">' +
-      X.week.map((v, i) => '<div><em>' + v + '</em><div class="col' + (i === t ? ' today' : '') + '"><i data-h="' + Math.round(v / maxW * 100) + '"></i></div><span class="' + (i === t ? 't' : '') + '">' + DAYS[i] + '</span></div>').join('') + '</div></div>' +
-    '<div class="card c7"><h3>Последние операции<span>из журнала</span></h3><div class="list">' +
-      X.ops.map(o => '<div class="it"><div class="ico ' + opIco[o.k][0] + '">' + opIco[o.k][1] + '</div><div class="t"><div class="n">' + esc(o.what) + '</div><div class="m">' +
-        esc(o.who) + (o.cl ? ' · ' + esc(o.cl) : '') + ' · ' + esc(o.ago) + '</div></div></div>').join('') + '</div></div>' +
-
-    '<div class="card c7"><h3>Последние сборки<span>серверы</span></h3><div class="minis">' +
-      X.builds.slice(0, 3).map(b => '<button class="mini" data-p="builds"><span class="tag ' + (/продан/i.test(b.st) ? 'sold' : /черновик/i.test(b.st) ? 'draft' : 'built') + '" style="align-self:flex-start">' + esc(b.st) + '</span><b>№' + b.no + ' ' + esc(b.p) + '</b><span>' + esc(b.n) + '</span></button>').join('') + '</div></div>' +
-    '<div class="card dark c5"><h3>Заканчивается<span style="color:rgba(255,255,255,.6)">' + X.low.length + ' поз.</span></h3><div class="list">' +
-      (X.low.slice(0, 4).map(i => '<div class="it" style="border-color:rgba(255,255,255,.1)"><div class="t"><div class="n">' + esc(oneLine(i.n)) + '</div><div class="m" style="color:rgba(255,255,255,.55)">' + esc(X.sheetName(i)) + '</div></div><span class="q low">' + i.q + '</span></div>').join('') || '<div class="sub">Всё в достатке 🎉</div>') +
-    '</div><button class="btn" data-p="low" style="margin-top:12px">Показать все</button></div>' +
+      X.week.map((v, i) => '<div><em>' + v + '</em><div class="col' + (i === t ? ' today' : '') + '"><i data-h="' + Math.round(v / maxW * 100) + '"></i></div><span class="' + (i === t ? 't' : '') + '">' + DAYS[i] + '</span></div>').join('') + '</div>' +
+      '<div class="sub" style="margin-top:12px">За 30 дней: продано <b>' + X.sold30 + '</b> шт., пришло <b>' + X.arrived30 + '</b> шт.</div></div>' +
+    '<div class="card c7"><h3>Что на складе<span>' + X.positions + ' поз., ' + X.units + ' шт.</span></h3>' +
+      cats.map(c => '<div class="hb"><span>' + esc(c.name) + '</span><i><b data-w="' + Math.max(2, Math.round(c.units / mx * 100)) + '"></b></i><span>' + c.units + '</span></div>').join('') +
+      (X.cats.length > 6 ? '<div class="sub" style="margin-top:8px">и ещё ' + (X.cats.length - 6) + ' ' + plural(X.cats.length - 6, 'раздел', 'раздела', 'разделов') + '</div>' : '') + '</div>' +
   '</div>';
+}
+
+/* склад таблицей: P/N, состояние и цена берутся из колонок листа по заголовку */
+let sortKey = '', sortDir = 1;
+const colIx = {};
+function colVal(it, kind) {
+  const RE = { pn: /p\s*\/\s*n|part\s*n/i, cond: /condition|состояни/i, price: /price|цена/i };
+  const sh = D.sheets[it.s], k = kind + '|' + sh.name + '|' + (sh.headers || []).join('~');
+  if (colIx[k] == null) colIx[k] = (sh.headers || []).findIndex((h, i) => i > 2 && RE[kind].test(h || ''));
+  const v = colIx[k] < 0 ? '' : (it.v || [])[colIx[k]];
+  return v == null ? '' : String(v).trim();
+}
+const showPrice = () => isAdmin();   // цена в общем списке — только админу
+function stockRow(it) {
+  const ix = D.items.indexOf(it), c = (v, cls) => '<span class="c' + (cls ? ' ' + cls : '') + (v ? '' : ' nil') + '" title="' + esc(v) + '">' + (v ? esc(v) : '—') + '</span>';
+  return '<div class="it rw tr' + (showPrice() ? '' : ' nop') + '" role="button" tabindex="0" data-it="' + ix + '"><div class="t"><div class="n">' + esc(oneLine(it.n)) + '</div><div class="m">' + esc(X.sheetName(it)) + ' · ID ' + it.id + '</div></div>' +
+    c(colVal(it, 'pn')) + c(colVal(it, 'cond')) + c(colVal(it, 'price'), 'pc r') + c(it.s60 ? String(it.s60) : '', 'r') + '<span class="q ' + qcls(it.q) + '">' + (it.q > 0 ? it.q : 0) + '</span>' +
+    '<button class="cpy" data-copy="' + ix + '" title="Скопировать название" aria-label="Скопировать название"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg></button></div>';
+}
+function stockHead() {
+  const b = (k, l) => '<button class="' + (sortKey === k ? 'on' : '') + '" data-sort="' + k + '">' + l + (sortKey === k ? (sortDir > 0 ? ' ↑' : ' ↓') : '') + '</button>';
+  return '<div class="th' + (showPrice() ? '' : ' nop') + '"><span>' + b('n', 'Товар') + '</span><span>P/N</span><span>Состояние</span><span class="pc r">Цена</span><span class="r">' + b('s60', 'За 60 дн.') + '</span><span class="r">' + b('q', 'Остаток') + '</span><span></span></div>';
 }
 
 function stockHtml() {
@@ -807,15 +932,17 @@ function stockHtml() {
   const base = D.items.filter(i => zeros || i.q > 0);
   let items = base.filter(i => (cat < 0 || i.s === cat) && (!searching || hit(i)));
   if (searching) items = items.map((i, k) => [i, k]).sort((a, b) => ((b[0].q > 0) - (a[0].q > 0)) || (a[1] - b[1])).map(x => x[0]);   // сначала то, что в наличии
+  if (sortKey) items = items.slice().sort((a, b) => sortDir * (sortKey === 'n' ? String(a.n).localeCompare(String(b.n), 'ru', { numeric: true }) : a[sortKey] - b[sortKey]));
   const chips = '<button class="chip' + (cat < 0 ? ' on' : '') + '" data-cat="-1">Все <small>' + base.length + '</small></button>' +
-    D.sheets.map((s, k) => { const n = base.filter(i => i.s === k).length; return '<button class="chip' + (cat === k ? ' on' : '') + '" data-cat="' + k + '">' + esc(s.name.trim()) + ' <small>' + n + '</small></button>'; }).join('') +
-    (searching ? '' : '<button class="chip' + (showZero ? ' on' : '') + '" data-zero="1">С нулём</button>') +
+    D.sheets.map((s, k) => { const n = base.filter(i => i.s === k).length; return '<button class="chip' + (cat === k ? ' on' : '') + '" data-cat="' + k + '">' + esc(s.name.trim()) + ' <small>' + n + '</small></button>'; }).join('');
+  const tools = (searching ? '' : '<button class="chip' + (showZero ? ' on' : '') + '" data-zero="1">С нулём</button>') +
     (canEdit() ? '<button class="chip add" data-newitem="' + (cat >= 0 ? cat : '') + '">＋ Новый товар</button>' : '') +
     (isAdmin() ? '<button class="chip add" data-newcat="1">＋ Новый раздел</button>' : '');
   const shown = items.slice(0, limit), left = items.length - shown.length;
-  return '<div class="chips">' + chips + '</div><div class="card"><h3>' + (searching ? 'Найдено: ' + items.length : (showZero ? 'Вся база: ' : 'На складе: ') + items.length + ' поз.') +
-    (searching ? '<span>включая позиции с нулём</span>' : '') + '</h3>' +
-    (items.length ? '<div class="list">' + shown.map(rowHtml).join('') + '</div>' :
+  const units = items.reduce((s, i) => s + Math.max(0, i.q), 0);
+  return '<div class="chips cats">' + chips + '</div><div class="card"' + (showPrice() ? ' style="--pw:84px"' : '') + '><div class="tools"><div class="sum">' + (searching ? 'Найдено: ' + items.length : items.length + ' поз.') +
+    '<small>' + units + ' шт.' + (searching ? ', включая позиции с нулём' : '') + '</small></div>' + tools + '</div>' +
+    (items.length ? stockHead() + '<div class="list">' + shown.map(stockRow).join('') + '</div>' :
       (!searching && cat >= 0 && !D.items.some(i => i.s === cat) ? '<div class="empty">В разделе «' + esc(D.sheets[cat].name.trim()) + '» пока нет товаров.<br>' + (canEdit() ? '<button class="chip add" data-newitem="' + cat + '" style="margin-top:12px">＋ Добавить первый товар</button>' : 'Добавьте первый через бота или мини-приложение.') + '</div>'
         : '<div class="empty">Ничего не найдено. Попробуйте короче: только модель или P/N.</div>')) +
     (left > 0 ? '<div style="text-align:center;margin-top:14px"><button class="chip" data-more="1">Показать ещё ' + Math.min(150, left) + ' (осталось ' + left + ')</button></div>' : '') + '</div>';
@@ -851,35 +978,55 @@ function rsvByS(it) {
   (D.builds || []).forEach(b => { if (isDraftBS(b)) (b.items || []).forEach(p => { if (p.s + '|' + p.i === k) out.push({ no: b.no, q: p.q }); }); });
   return out;
 }
-let bFilter = 'built', sb = null, bNo = 0, bBusy = false;   // фильтр списка; рабочая сборка в окне; номер открытой карточки
+/* Форма, выбор детали и порядок действий — как в мини-приложении. Форма открывается на всю страницу, деталь выбирается в окне. */
+let bFilter = 'built', bView = 'list', bNo = 0, bBusy = false;   // фильтр списка; список или форма; номер открытой карточки; идёт запись
+let bEditB = null, bNew = null, bPick = '', bAct = null;         // сборка на правке; новая (хранится в браузере); раздел в окне выбора; что подтверждаем
+const BNEW_KEY = 'sklad_site_build_v1';
+const bEmpty = () => ({ no: 0, st: '', parts: [], orig: [], client: '', comment: '' });
+/* Новая сборка не пропадёт, если закрыть страницу. Лист храним по названию: порядок листов в таблице может поменяться. */
+function bNewS() {
+  if (bNew) return bNew;
+  bNew = bEmpty();
+  try {
+    const s = JSON.parse(localStorage.getItem(BNEW_KEY) || 'null');
+    if (s) { bNew.client = s.client || ''; bNew.comment = s.comment || '';
+      bNew.parts = (s.parts || []).map(p => ({ s: D.sheets.findIndex(sh => sh.name.trim() === p.n), id: p.id, q: p.q })).filter(p => p.s >= 0 && bItemS(p)); }
+  } catch (e) {}
+  return bNew;
+}
+const bwS = () => bEditB || bNewS();
+function bSaveS() {
+  if (bEditB || !bNew) return;
+  try { localStorage.setItem(BNEW_KEY, JSON.stringify({ client: bNew.client, comment: bNew.comment, parts: bNew.parts.map(p => ({ n: D.sheets[p.s].name.trim(), id: p.id, q: p.q })) })); } catch (e) {}
+}
+function bClearS() { bNew = bEmpty(); try { localStorage.removeItem(BNEW_KEY); } catch (e) {} }
+/* Сколько штук детали можно взять: с учётом резерва других черновиков и того, что уже стоит в собранной сборке */
 function bMaxS(it) {
-  const own = sb && sb.no && isDraftBS(sb) ? sb.no : 0;
+  const own = bEditB && isDraftBS(bEditB) ? bEditB.no : 0;
   const free = it.q - (rsvMapS(own)[ikeyS(it)] || 0);
-  if (sb && sb.no && !isDraftBS(sb)) { const o = sb.orig.find(p => p.s === it.s && p.id === it.id); return free + (o ? o.q : 0); }
+  if (bEditB && !isDraftBS(bEditB)) { const o = bEditB.orig.find(p => p.s === it.s && p.id === it.id); return free + (o ? o.q : 0); }
   return free;
 }
+const bItemsKey = b => (b.items || []).map(p => p.s + ':' + p.i + 'x' + p.q).join(';');
 
 function buildsHtml() {
-  if (!D.builds) return '<div class="grid">' + X.builds.map(b => '<div class="card c4"><h3>Сборка №' + b.no + '<span class="tag ' + (/продан/i.test(b.st) ? 'sold' : 'built') + '">' + esc(b.st) + '</span></h3>' +
-    '<div class="part"><span>Платформа</span><span>' + esc(b.p) + '</span></div><div class="part"><span>Состав</span><span>' + esc(b.n) + '</span></div></div>').join('') + '</div>';
-  const B = D.builds, n = { draft: 0, built: 0, sold: 0 };
+  if (bView === 'form' && canEdit()) return bFormHtml();
+  const B = D.builds || [], n = { draft: 0, built: 0, sold: 0 };
   B.forEach(b => n[bStat(b)[0]]++);
-  const list = B.filter(b => bFilter === 'all' || bStat(b)[0] === bFilter);
-  let h = '<div class="grid"><div class="c12"><div class="chips" style="margin:0;align-items:center">' +
-    [['draft', 'Черновики', n.draft], ['built', 'На складе', n.built], ['sold', 'Проданы', n.sold], ['all', 'Все', B.length]].map(([k, l, c]) =>
-      '<button class="chip' + (bFilter === k ? ' on' : '') + '" data-bfl="' + k + '">' + l + ' <small>' + c + '</small></button>').join('') +
-    (canEdit() ? '<button class="pbtn" data-bnew style="flex:none;height:40px;padding:0 18px;margin-left:auto">＋ Новая сборка</button>' : '') + '</div></div>';
-  if (!list.length) return h + '<div class="card c12"><div class="empty">' + (B.length ? 'Здесь пусто' : 'Сборок пока нет. Нажмите «＋ Новая сборка».') + '</div></div></div>';
+  const list = B.filter(b => bFilter === 'all' || bStat(b)[0] === bFilter), un = canEdit() ? bNewS().parts.length : 0;
+  let h = '<div class="grid"><div class="c12 bhead">' + (canEdit() ? '<button class="pbtn" data-bnew>＋ Новая сборка' + (un ? ' (не сохранено: ' + un + ' поз.)' : '') + '</button>' : '') + '<div class="chips">' +
+    [['draft', '📝 Черновики', n.draft], ['built', '🟡 На складе', n.built], ['sold', '🟢 Проданы', n.sold], ['all', 'Все', B.length]].map(([k, l, c]) =>
+      '<button class="chip' + (bFilter === k ? ' on' : '') + '" data-bfl="' + k + '">' + l + ' <small>' + c + '</small></button>').join('') + '</div></div>';
+  if (!list.length) return h + '<div class="card c12"><div class="empty">' + (B.length ? 'Здесь пусто' : 'Сборок пока нет. Нажмите «＋ Новая сборка» и выберите детали со склада.') + '</div></div></div>';
   return h + list.map(b => {
-    const m = mapBuild(b), [k, l] = bStat(b);
+    const m = mapBuild(b), [k, l] = bStat(b), row = (a, v) => v ? '<div class="part"><span>' + a + '</span><span>' + esc(v) + '</span></div>' : '';
     return '<div class="card c4 bcard" data-bno="' + b.no + '" role="button" tabindex="0"><h3>Сборка №' + b.no + '<span class="tag ' + k + '">' + l + '</span></h3>' +
-      '<div class="part"><span>Платформа</span><span>' + esc(m.p) + '</span></div><div class="part"><span>Состав</span><span>' + esc(m.n) + '</span></div>' +
-      '<div class="part"><span>' + (isDraftBS(b) ? 'Начал' : 'Собрал') + '</span><span>' + esc(b.by) + '</span></div>' + (b.cl ? '<div class="part"><span>Клиент</span><span>' + esc(b.cl) + '</span></div>' : '') + '</div>';
+      row('Платформа', m.p) + row('Состав', m.n) + (isSoldB(b) ? row('Клиент', b.cl) + row('Продал', b.sb + ' · ' + fmtD(b.sd)) : row(isDraftBS(b) ? 'Начал' : 'Собрал', b.by + ' · ' + fmtD(b.d)) + row('Клиент', b.cl)) + '</div>';
   }).join('') + '</div>';
 }
 
 /* карточка сборки */
-function openBCard(no) { bNo = no; sb = null; detKey = null; detMode = 'bcard'; renderBCard(); $('det').classList.remove('hidden'); }
+function openBCard(no) { bNo = no; detKey = null; detMode = 'bcard'; renderBCard(); $('det').classList.remove('hidden'); }
 function renderBCard() {
   const b = (D.builds || []).find(x => x.no === bNo); if (!b) { closeDet(); return; }
   const [k, l] = bStat(b);
@@ -890,110 +1037,140 @@ function renderBCard() {
       : b.cl ? '<div class="part"><span>Клиент</span><span>' + esc(b.cl) + '</span></div>' : '') +
     (b.cm ? '<div class="part"><span>Комментарий</span><span>' + esc(b.cm) + '</span></div>' : '') +
     (isDraftBS(b) ? '<div class="sub" style="margin-top:10px;color:#6a4bd6">📝 Черновик: детали зарезервированы, со склада ещё не списаны.</div>' : '') +
-    '<h4>Состав</h4>' + (b.parts.map(p => '<div class="part"><span>' + esc(p.l) + '</span><span>' + esc(p.t) + '</span></div>').join('') || '<div class="sub">Пусто</div>') +
-    (!isSoldB(b) && canEdit() ? '<div class="btns">' + (isDraftBS(b) ? '<button class="pbtn" data-bed>Открыть черновик</button>'
-      : '<button class="sbtn" data-bed>Изменить состав</button><button class="pbtn" data-bsell>Продать</button>') + '</div>' : '') + '</div>';
+    (!isSoldB(b) && canEdit() ? '<div class="btns bbtns">' + (isDraftBS(b) ? '<button class="pbtn" data-bed>Открыть черновик (изменить, собрать, удалить)</button>'
+      : '<button class="sbtn" data-bed>Изменить состав</button><button class="pbtn" data-bsell>Продать эту сборку</button>') + '</div>' : '') +
+    '<h4>Состав</h4>' + (b.parts.map(p => '<div class="part"><span>' + esc(p.l) + '</span><span>' + esc(p.t) + '</span></div>').join('') || '<div class="sub">Пусто</div>') + '</div>';
 }
 
-/* окно правки: новая сборка / черновик / собранная */
-function openBEdit(b) {
+/* форма: новая сборка / черновик / собранная */
+function openBForm(b) {
+  if (!canEdit()) return;
   if (b) {
     const parts = (b.items || []).map(p => ({ s: D.sheets.findIndex(sh => sh.name.trim() === p.s), id: p.i, q: p.q })).filter(p => p.s >= 0);
-    sb = { no: b.no, st: b.st, parts: parts.map(p => Object.assign({}, p)), orig: parts, client: b.cl || '', comment: b.cm || '' };
-  } else sb = { no: 0, st: '', parts: [], orig: [], client: '', comment: '' };
-  detKey = null; detMode = 'bedit'; renderBEdit(); $('det').classList.remove('hidden');
+    bEditB = { no: b.no, st: b.st, key: bItemsKey(b), parts: parts.map(p => Object.assign({}, p)), orig: parts, client: b.cl || '', comment: b.cm || '' };
+  } else bEditB = null;
+  bView = 'form'; go('builds');
 }
-function renderBEdit() {
-  const w = sb, isB = w.no && !isDraftBS(w), isD = w.no && isDraftBS(w);
-  const total = w.parts.reduce((s, p) => s + p.q, 0);
+function leaveBForm(filter) { bEditB = null; bView = 'list'; if (filter) bFilter = filter; render(); window.scrollTo(0, 0); }
+/* открытую на правку сборку изменили, продали или удалили на другом экране */
+function bSyncS() {
+  if (!bEditB || bBusy) return;
+  const b = (D.builds || []).find(x => x.no === bEditB.no);
+  if (b && !isSoldB(b) && isDraftBS(b) === isDraftBS(bEditB) && bItemsKey(b) === bEditB.key) return;
+  if (/^b(pick|conf)$/.test(detMode)) closeDet();
+  leaveBForm(); toast('Эту сборку изменили на другом экране — откройте её заново.');
+}
+function bFormHtml() {
+  const w = bwS(), isB = bEditB && !isDraftBS(bEditB), isD = bEditB && isDraftBS(bEditB), total = w.parts.reduce((s, p) => s + p.q, 0);
+  const used = { 'Прочее': true }, rsv = rsvMapS(isD ? bEditB.no : 0);   // «Прочее» — поиск по всем листам
   let bad = false;
-  const rows = slotListS().map(label => {
+  D.sheets.forEach(sh => { used[slotOfS(sh)] = true; });
+  const slots = slotListS().map(label => {
     const mine = w.parts.map((p, i) => ({ p: p, i: i })).filter(x => { const it = bItemS(x.p); return it ? slotOfS(D.sheets[it.s]) === label : label === 'Прочее'; });
-    if (!mine.length) return '';
-    return '<h4>' + esc(label) + '</h4>' + mine.map(({ p, i }) => {
-      const it = bItemS(p), max = it ? bMaxS(it) : 0, over = !it || p.q > max; if (over) bad = true;
-      return '<div class="bpart"><div class="t"><div class="n">' + esc(it ? oneLine(it.n) : 'Товар не найден — удалите строку') + '</div>' +
-        '<div class="m' + (over ? ' bad' : '') + '">' + (it ? esc(D.sheets[it.s].name.trim()) + ' · ID ' + it.id + ' · на складе ' + it.q + (over ? ' — не хватает!' : '') : '') + '</div></div>' +
-        '<div class="bmini"><button data-bq="' + i + '" data-d="-1" aria-label="Меньше">−</button><b>' + p.q + '</b><button data-bq="' + i + '" data-d="1" aria-label="Больше">+</button>' +
-        '<button data-brm="' + i + '" title="Убрать" aria-label="Убрать">✕</button></div></div>';
-    }).join('');
+    if (!used[label] && !mine.length) return '';
+    return '<div class="card bslot"><div class="bsh"><b>' + esc(label) + (mine.length ? ' <small>· ' + mine.reduce((s, x) => s + x.p.q, 0) + ' шт.</small>' : '') + '</b><button class="badd" data-badd="' + esc(label) + '">＋ Добавить</button></div>' +
+      mine.map(({ p, i }) => {
+        const it = bItemS(p), over = !it || p.q > bMaxS(it), rs = it ? rsv[ikeyS(it)] || 0 : 0; if (over) bad = true;
+        return '<div class="bpart"><div class="t"><div class="n">' + esc(it ? oneLine(it.n) : 'Товар не найден — удалите строку') + '</div>' +
+          '<div class="m' + (over ? ' bad' : '') + '">' + (it ? esc(D.sheets[it.s].name.trim()) + ' · ID ' + it.id + ' · на складе ' + it.q + ' шт.' + (rs ? ', в других черновиках ' + rs : '') + (over ? ' — не хватает!' : '') : '') + '</div></div>' +
+          '<div class="bmini"><button data-bq="' + i + '" data-d="-1" aria-label="Меньше">−</button><b>' + p.q + '</b><button data-bq="' + i + '" data-d="1" aria-label="Больше">+</button>' +
+          '<button data-brm="' + i + '" title="Убрать" aria-label="Убрать">✕</button></div></div>';
+      }).join('') + '</div>';
   }).join('');
-  const dis = (!total || bad || bBusy) ? ' disabled' : '';
-  let btns;
-  if (isB) btns = '<button class="sbtn" data-close>Отмена</button><button class="pbtn" data-bact="edit"' + dis + '>Сохранить состав</button>';
-  else btns = '<button class="sbtn" data-bact="draft"' + dis + '>📝 ' + (isD ? 'Сохранить черновик' : 'Сохранить как черновик') + '</button>' +
-    '<button class="pbtn" data-bact="built"' + dis + '>Собрать на склад</button><button class="pbtn" data-bact="sold"' + dis + ' style="background:var(--green)">Собрать и продать</button>';
-  $('det').innerHTML = '<div class="card box bbox"><button class="x" data-close aria-label="Закрыть">✕</button>' +
-    '<div class="dt">' + (isB ? 'Изменить состав сборки №' + w.no : isD ? 'Черновик сборки №' + w.no : 'Новая сборка') + '</div>' +
-    '<div class="sub" style="margin-bottom:10px">' + (isB ? 'Сборка уже собрана. Уберёте деталь — она <b>вернётся на склад</b>; добавите — <b>спишется</b>. Всё запишется в «Журнал».'
-      : 'Черновик: детали только <b>резервируются</b> (их не продадут отдельно), со склада спишутся, когда нажмёте «Собрать». Состав можно менять сколько угодно.') + '</div>' +
-    '<div class="lbl">Добавить деталь</div><input id="bsq" class="inp" type="search" placeholder="Модель, P/N, объём…" autocomplete="off"><div id="bsr" class="bsr"></div>' +
-    (rows || '<div class="empty" style="padding:18px 0">Деталей пока нет — найдите их через поиск выше.</div>') +
-    (isB ? '' : '<div class="lbl">Клиент (обязательно, если продаёте сразу)</div><input id="bcl" class="inp" maxlength="200" autocomplete="off" value="' + esc(w.client) + '">') +
-    '<div class="lbl">Комментарий (необязательно)</div><input id="bcm" class="inp" maxlength="500" autocomplete="off" value="' + esc(w.comment) + '">' +
-    '<div class="preview">Деталей в сборке: <b>' + total + '</b> шт.' + (bad ? '<br><span style="color:var(--bad)">Некоторых деталей не хватает на складе.</span>' : '') + '</div>' +
-    '<div class="btns bbtns">' + btns + '</div>' + (isD ? '<button class="sbtn" data-bact="del" style="width:100%;margin-top:10px;flex:none">🗑 Удалить черновик</button>' : '') + '</div>';
-  $('bsq').addEventListener('input', drawBSearch);
+  const dis = (!total || bad) ? ' disabled' : '', bt = (cls, act, l, d) => '<button class="' + cls + '" data-bact="' + act + '"' + (d || '') + '>' + l + '</button>';
+  return '<button class="bback" data-blist>← К списку сборок</button><div class="bform"><div>' +
+    '<div class="card bnote"><b>' + (isB ? '✏️ Изменить состав сборки №' + bEditB.no : isD ? '📝 Черновик сборки №' + bEditB.no : 'Новая сборка') + '</b><div class="sub">' +
+      (isB ? 'Сборка уже собрана. Уберёте деталь — она <b>вернётся на склад</b>; добавите — <b>спишется</b>. Всё запишется в «Журнал».'
+        : 'Черновик: детали только <b>резервируются</b> (никто не продаст их отдельно), со склада спишутся, когда нажмёте «Собрать». Состав можно менять сколько угодно.') + '</div></div>' +
+    '<div class="bslots">' + slots + '</div></div>' +
+    '<div class="card bside">' + (isB ? '' : '<div class="lbl" style="margin-top:0">Клиент (обязательно, если продаёте сразу)</div><input id="bcl" class="inp" maxlength="200" autocomplete="off" value="' + esc(w.client) + '">') +
+      '<div class="lbl"' + (isB ? ' style="margin-top:0"' : '') + '>Комментарий (необязательно)</div><input id="bcm" class="inp" maxlength="500" autocomplete="off" value="' + esc(w.comment) + '">' +
+      '<div class="preview">Деталей в сборке: <b>' + total + '</b> шт.' + (bad ? '<br><span style="color:var(--bad)">Некоторых деталей не хватает на складе.</span>' : '') + '</div><div class="bcol">' +
+      (isB ? bt('pbtn', 'edit', 'Сохранить состав', dis)
+        : bt('sbtn', 'draft', '📝 ' + (isD ? 'Сохранить черновик' : 'Сохранить как черновик'), dis) + bt('pbtn', 'built', 'Собрать (оставить на складе)', dis) + bt('pbtn in', 'sold', 'Собрать и продать', dis) +
+          (isD ? bt('sbtn', 'del', '🗑 Удалить черновик') : w.parts.length ? '<button class="sbtn" data-bclr>🗑 Очистить</button>' : '')) + '</div></div></div>';
+}
+
+/* окно выбора детали из раздела */
+function openBPick(label) {
+  bPick = label; detKey = null; detMode = 'bpick';
+  $('det').innerHTML = '<div class="card box bbox"><button class="x" data-close aria-label="Закрыть">✕</button><div class="dt">＋ ' + esc(label) + '</div>' +
+    '<div class="sub" style="margin-bottom:10px">Нажмите на деталь, чтобы добавить. Серые — нет свободных на складе.</div>' +
+    '<input id="bsq" class="inp" type="search" placeholder="Модель, P/N, объём…" autocomplete="off"><div id="bsr" class="bsr"></div></div>';
+  $('det').classList.remove('hidden');
+  $('bsq').addEventListener('input', drawBSearch); drawBSearch();
+  if (window.matchMedia && matchMedia('(pointer: fine)').matches) $('bsq').focus();   // на телефоне клавиатуру сами не открываем
 }
 function drawBSearch() {
-  const box = $('bsr'), tokens = norm($('bsq').value).split(' ').filter(Boolean);
-  if (!tokens.length) { box.innerHTML = ''; return; }
-  const hits = D.items.filter(it => { const h = norm(D.sheets[it.s].name + ' ' + (it.v || []).join(' ') + ' ' + it.n), hc = h.replace(/[\s\-\/.]/g, '');
-    return tokens.every(t => h.indexOf(t) >= 0 || (t.length >= 4 && hc.indexOf(t.replace(/[\-\/.]/g, '')) >= 0)); })
-    .map(it => ({ it: it, f: bMaxS(it) })).sort((a, b) => (b.f > 0) - (a.f > 0) || b.it.s60 - a.it.s60);
-  box.innerHTML = hits.length ? hits.slice(0, 30).map(({ it, f }) => '<button class="bpick' + (f > 0 ? '' : ' off') + '" data-bpick="' + it.s + ':' + it.id + '"><span class="t"><span class="n">' + esc(oneLine(it.n)) + '</span>' +
+  const box = $('bsr'); if (!box) return;
+  const tokens = norm($('bsq').value).split(' ').filter(Boolean);
+  const hits = D.items.filter(it => {
+    if (bPick !== 'Прочее' && slotOfS(D.sheets[it.s]) !== bPick) return false;
+    if (!tokens.length) return true;
+    const h = norm(D.sheets[it.s].name + ' ' + (it.v || []).join(' ') + ' ' + it.n), hc = h.replace(/[\s\-\/.]/g, '');
+    return tokens.every(t => h.indexOf(t) >= 0 || (t.length >= 4 && hc.indexOf(t.replace(/[\-\/.]/g, '')) >= 0));
+  }).map(it => ({ it: it, f: bMaxS(it) })).sort((a, b) => (b.f > 0) - (a.f > 0) || b.it.s60 - a.it.s60);
+  box.innerHTML = hits.length ? hits.slice(0, 80).map(({ it, f }) => '<button class="bpick' + (f > 0 ? '' : ' off') + '" data-bpick="' + it.s + ':' + it.id + '"><span class="t"><span class="n">' + esc(oneLine(it.n)) + '</span>' +
     '<span class="m">' + esc(D.sheets[it.s].name.trim()) + ' · ID ' + it.id + (f < it.q ? ' · свободно ' + Math.max(0, f) + ' из ' + it.q : '') + '</span></span><span class="q ' + qcls(f) + '">' + Math.max(0, f) + '</span></button>').join('') +
-    (hits.length > 30 ? '<div class="sub" style="text-align:center;padding:6px">Показано 30 из ' + hits.length + ' — уточните поиск</div>' : '')
-    : '<div class="sub" style="padding:8px 2px">Ничего не найдено. Если детали нет в таблице — сначала добавьте её («Склад» → «＋ Новый товар»).</div>';
+    (hits.length > 80 ? '<div class="sub" style="text-align:center;padding:6px">Показано 80 из ' + hits.length + ' — уточните поиск</div>' : '')
+    : '<div class="empty">Ничего не найдено.<br>Если детали нет в таблице — сначала добавьте её.</div>';
 }
 
 /* подтверждение: что спишется / вернётся */
-const bPartRows = (rows, sign) => rows.map(r => '<div class="part"><span>' + esc(slotOfS(D.sheets[r.it.s])) + '</span><span>' + (sign || '') + r.q + '× ' + esc(oneLine(r.it.n)) + '</span></div>').join('');
+const bPartRows = (rows, sign) => slotListS().map(l => rows.filter(r => slotOfS(D.sheets[r.it.s]) === l)).filter(g => g.length)
+  .map(g => '<div class="part"><span>' + esc(slotOfS(D.sheets[g[0].it.s])) + '</span><span>' + g.map(r => (sign || '') + r.q + '× ' + esc(oneLine(r.it.n))).join('\n') + '</span></div>').join('');
 function askBAct(mode) {
-  const w = sb, isD = w.no && isDraftBS(w);
+  const w = bwS(), isD = bEditB && isDraftBS(bEditB), no = w.no;
   const client = (w.client || '').trim(), comment = (w.comment || '').trim();
   if (mode === 'sold' && !client) { toast('Напишите клиента — кому продаёте сборку.'); const c = $('bcl'); if (c) c.focus(); return; }
   const rows = w.parts.map(p => ({ q: p.q, p: p, it: bItemS(p) }));
   if (mode !== 'del' && rows.some(r => !r.it || r.q > bMaxS(r.it))) { toast('Некоторых деталей не хватает — проверьте список.'); return; }
-  const parts = rows.map(r => ({ sheet: D.sheets[r.it.s].name, row: r.it.r, id: r.it.id, name: r.it.n, q: r.q }));
-  let title, body, req, ok = 'Подтвердить';
-  if (mode === 'del') { title = 'Удалить черновик №' + w.no + '?'; body = '<div class="sub">Со склада ничего не списано — детали просто станут свободными.</div>'; req = { action: 'builddel', no: w.no }; ok = 'Удалить'; }
+  const parts = mode === 'del' ? [] : rows.map(r => ({ sheet: D.sheets[r.it.s].name, row: r.it.r, id: r.it.id, name: r.it.n, q: r.q }));
+  let title, body, req;
+  if (mode === 'del') { title = 'Удалить черновик №' + no + '?'; body = '<div class="sub">Со склада ничего не списано — детали просто станут свободными.</div>'; req = { action: 'builddel', no: no }; }
   else if (mode === 'edit') {
-    const diff = {};
+    const diff = {}, back = [], take = [], was = ((D.builds || []).find(x => x.no === no) || {}).cm || '';
     w.orig.forEach(p => { const k = p.s + ':' + p.id; diff[k] = (diff[k] || 0) - p.q; });
     w.parts.forEach(p => { const k = p.s + ':' + p.id; diff[k] = (diff[k] || 0) + p.q; });
-    const back = [], take = [];
     Object.keys(diff).forEach(k => { const [s, id] = k.split(':').map(Number), it = bItemS({ s: s, id: id }); if (it && diff[k]) (diff[k] > 0 ? take : back).push({ q: Math.abs(diff[k]), it: it }); });
-    title = 'Сохранить состав сборки №' + w.no;
-    body = (!back.length && !take.length ? '<div class="sub">Состав не изменился.</div>' : '') +
+    title = 'Сохранить состав сборки №' + no;
+    body = (!back.length && !take.length ? '<div class="sub">Состав не изменился' + (comment !== was.trim() ? ' — сохранится только комментарий.' : '.') + '</div>' : '') +
       (back.length ? '<h4>↩️ Вернётся на склад</h4>' + bPartRows(back, '+') : '') + (take.length ? '<h4>📤 Спишется со склада</h4>' + bPartRows(take, '−') : '');
-    req = { action: 'buildedit', no: w.no, comment: comment, parts: parts };
+    req = { action: 'buildedit', no: no, comment: comment, parts: parts };
   } else {
-    title = mode === 'draft' ? (isD ? 'Сохранить черновик №' + w.no : 'Сохранить черновик') : mode === 'sold' ? 'Собрать и продать' : 'Собрать на склад';
+    title = mode === 'draft' ? (isD ? 'Сохранить черновик №' + no : 'Сохранить черновик') : mode === 'sold' ? 'Собрать и продать' : 'Собрать на склад';
     body = '<div class="sub">' + (mode === 'draft' ? 'Эти детали будут зарезервированы (со склада пока не спишутся):' : 'Эти детали спишутся со склада:') + '</div>' + bPartRows(rows) +
       (mode === 'sold' ? '<div class="part"><span>Клиент</span><span>' + esc(client) + '</span></div>' : '') + (comment ? '<div class="part"><span>Комментарий</span><span>' + esc(comment) + '</span></div>' : '');
-    req = isD ? (mode === 'draft' ? { action: 'buildedit', no: w.no, client: client, comment: comment, parts: parts }
-      : { action: 'buildfinish', no: w.no, sell: mode === 'sold', client: client, comment: comment, parts: parts })
+    req = isD ? (mode === 'draft' ? { action: 'buildedit', no: no, client: client, comment: comment, parts: parts }
+      : { action: 'buildfinish', no: no, sell: mode === 'sold', client: client, comment: comment, parts: parts })
       : { action: 'build', draft: mode === 'draft', sell: mode === 'sold', client: client, comment: comment, parts: parts };
   }
-  detMode = 'bconf'; sb.req = req; sb.mode = mode;
+  bAct = { mode: mode, req: req }; detKey = null; detMode = 'bconf';
   $('det').innerHTML = '<div class="card box"><button class="x" data-close aria-label="Закрыть">✕</button><div class="dt">' + title + '</div>' + body +
-    '<div class="btns"><button class="sbtn" data-bback>Назад</button><button class="pbtn" data-bgo>' + ok + '</button></div></div>';
+    '<div class="btns"><button class="sbtn" data-close>Отмена</button><button class="pbtn" data-bgo>' + (mode === 'del' ? 'Удалить' : 'Подтвердить') + '</button></div></div>';
+  $('det').classList.remove('hidden');
 }
-async function doBAct() {
-  const b = document.querySelector('[data-bgo]'); if (!b || b.disabled || !sb || !sb.req) return;
-  b.disabled = true; b.textContent = 'Записываю…'; bBusy = true;
+/* запись: пока она идёт, окно не закрывается (closeDet проверяет bBusy) */
+async function bSend(btn, req, done) {
+  if (!btn || btn.disabled || bBusy) return;
+  btn.disabled = true; btn.textContent = 'Записываю…'; bBusy = true;
   try {
-    const j = await api(Object.assign({ token: getToken() }, sb.req));
-    const mode = sb.mode;
-    bBusy = false; closeDet(); sb = null; toast(j.message);
-    if (mode !== 'del') bFilter = mode === 'edit' ? 'built' : mode;
+    const j = await api(Object.assign({ token: getToken() }, req));
+    bBusy = false; closeDet(); done(); toast(j.message);
     await load(true);
   } catch (e) {
     bBusy = false;
     if (e.code === 'auth') { setToken(''); closeDet(); showLogin(e.message); return; }
-    b.disabled = false; b.textContent = 'Повторить'; toast('⚠️ ' + e.message);
+    const unsure = /Нет связи|ответила с ошибкой/.test(e.message);   // ответа нет — запись могла пройти: сначала проверить список, чтобы не собрать дважды
+    btn.disabled = false; btn.textContent = 'Повторить';
+    toast('⚠️ ' + e.message + (unsure ? ' Перед повтором проверьте список сборок: запись могла пройти.' : ''));
+    if (/изменилась|не найден|Не хватает|уже/i.test(e.message)) load(true);
   }
+}
+function doBAct() {
+  if (!bAct) return;
+  const mode = bAct.mode;
+  bSend(document.querySelector('[data-bgo]'), bAct.req, () => { if (!bEditB) bClearS(); bAct = null; leaveBForm(mode === 'del' ? null : mode === 'edit' ? 'built' : mode); });
 }
 function openBSell() {
   const b = (D.builds || []).find(x => x.no === bNo); if (!b) return;
@@ -1002,51 +1179,44 @@ function openBSell() {
     '<div class="sub">Детали уже списаны при сборке — сейчас меняется только статус.</div>' +
     '<div class="lbl">Клиент</div><input id="bscl" class="inp" maxlength="200" autocomplete="off">' +
     '<div class="lbl">Комментарий (необязательно)</div><input id="bscm" class="inp" maxlength="500" autocomplete="off">' +
-    '<div class="btns"><button class="sbtn" data-bcard>Назад</button><button class="pbtn" data-bsgo>Продано</button></div></div>';
+    '<div class="btns"><button class="sbtn" data-bcard>Назад</button><button class="pbtn in" data-bsgo>Продано</button></div></div>';
   $('bscl').focus();
 }
-async function doBSell() {
-  const b = document.querySelector('[data-bsgo]'); if (!b || b.disabled) return;
+function doBSell() {
   const client = $('bscl').value.trim(); if (!client) { toast('Напишите клиента.'); $('bscl').focus(); return; }
-  b.disabled = true; b.textContent = 'Записываю…';
-  try {
-    const j = await api({ action: 'buildsell', token: getToken(), no: bNo, client: client, comment: $('bscm').value.trim() });
-    closeDet(); toast(j.message); bFilter = 'sold'; await load(true);
-  } catch (e) {
-    if (e.code === 'auth') { setToken(''); closeDet(); showLogin(e.message); return; }
-    b.disabled = false; b.textContent = 'Повторить'; toast('⚠️ ' + e.message);
-  }
+  bSend(document.querySelector('[data-bsgo]'), { action: 'buildsell', no: bNo, client: client, comment: $('bscm').value.trim() }, () => { bFilter = 'sold'; render(); });
 }
 document.addEventListener('click', e => {
   if (!D) return;
-  const fl = e.target.closest('[data-bfl]'); if (fl) { bFilter = fl.dataset.bfl; render(); return; }
-  if (e.target.closest('[data-bnew]')) { openBEdit(null); return; }
-  const bc = e.target.closest('[data-bno]'); if (bc && !e.target.closest('#det')) { openBCard(Number(bc.dataset.bno)); return; }
-  if (e.target.closest('[data-bed]')) { const b = (D.builds || []).find(x => x.no === bNo); if (b) openBEdit(b); return; }
-  if (e.target.closest('[data-bsell]')) { openBSell(); return; }
-  if (e.target.closest('[data-bcard]')) { detMode = 'bcard'; renderBCard(); return; }
-  if (e.target.closest('[data-bsgo]')) { doBSell(); return; }
-  if (!sb) return;
-  const pk = e.target.closest('[data-bpick]');
+  const on = s => e.target.closest(s);
+  const fl = on('[data-bfl]'); if (fl) { bFilter = fl.dataset.bfl; render(); return; }
+  if (on('[data-bnew]')) { openBForm(null); return; }
+  if (on('[data-blist]')) { leaveBForm(); return; }
+  const bc = on('[data-bno]'); if (bc) { openBCard(Number(bc.dataset.bno)); return; }
+  if (on('[data-bed]')) { const b = (D.builds || []).find(x => x.no === bNo); if (b) openBForm(b); return; }
+  if (on('[data-bsell]')) { openBSell(); return; }
+  if (on('[data-bcard]')) { if (!bBusy) { detMode = 'bcard'; renderBCard(); } return; }
+  if (on('[data-bsgo]')) { doBSell(); return; }
+  if (on('[data-bgo]')) { doBAct(); return; }
+  const ad = on('[data-badd]'); if (ad) { openBPick(ad.dataset.badd); return; }
+  const pk = on('[data-bpick]');
   if (pk) {
-    const [s, id] = pk.dataset.bpick.split(':').map(Number), it = D.items.find(x => x.s === s && x.id === id); if (!it) return;
-    const ex = sb.parts.find(p => p.s === s && p.id === id);
-    if (bMaxS(it) <= (ex ? ex.q : 0)) { toast(it.q > 0 ? 'Свободных нет: остальное зарезервировано в черновиках других сборок.' : 'Этой детали нет на складе. Сначала сделайте «Приход».'); return; }
-    if (ex) ex.q++; else sb.parts.push({ s: s, id: id, q: 1 });
-    renderBEdit(); const q = $('bsq'); if (q) q.focus();
-    return;
+    const [s, id] = pk.dataset.bpick.split(':').map(Number), it = bItemS({ s: s, id: id }); if (!it) return;
+    const w = bwS(), ex = w.parts.find(p => p.s === s && p.id === id);
+    if (bMaxS(it) <= (ex ? ex.q : 0)) { toast(it.q > 0 ? 'Свободных больше нет: остальное уже в этой сборке или в черновиках других.' : 'Этой детали нет на складе. Сначала сделайте «Приход».'); return; }
+    if (ex) ex.q++; else w.parts.push({ s: s, id: id, q: 1 });
+    bSaveS(); closeDet(); render(); return;
   }
-  const q = e.target.closest('[data-bq]'); if (q) { const p = sb.parts[Number(q.dataset.bq)]; if (p) { p.q = Math.max(1, p.q + Number(q.dataset.d)); renderBEdit(); } return; }
-  const rm = e.target.closest('[data-brm]'); if (rm) { sb.parts.splice(Number(rm.dataset.brm), 1); renderBEdit(); return; }
-  const act = e.target.closest('[data-bact]'); if (act && !act.disabled) { askBAct(act.dataset.bact); return; }
-  if (e.target.closest('[data-bback]')) { detMode = 'bedit'; renderBEdit(); return; }
-  if (e.target.closest('[data-bgo]')) { doBAct(); return; }
+  const q = on('[data-bq]'); if (q) { const p = bwS().parts[Number(q.dataset.bq)]; if (p) { p.q = Math.max(1, p.q + Number(q.dataset.d)); bSaveS(); render(); } return; }
+  const rm = on('[data-brm]'); if (rm) { bwS().parts.splice(Number(rm.dataset.brm), 1); bSaveS(); render(); return; }
+  if (on('[data-bclr]')) { bClearS(); render(); return; }
+  const act = on('[data-bact]'); if (act && !act.disabled) askBAct(act.dataset.bact);
 });
 document.addEventListener('input', e => {
-  if (!sb) return;
-  if (e.target.id === 'bcl') sb.client = e.target.value;
-  if (e.target.id === 'bcm') sb.comment = e.target.value;
+  if (e.target.id === 'bcl') { bwS().client = e.target.value; bSaveS(); }
+  if (e.target.id === 'bcm') { bwS().comment = e.target.value; bSaveS(); }
 });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.bno) openBCard(Number(e.target.dataset.bno)); });
 /* Журнал продаж по дням — с первой продажи (D.salesDays приходит с сервера при каждом обновлении, раз в минуту и после любой продажи) */
 let sdLimit = 30;
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -1100,12 +1270,16 @@ const TITLES = { home: ['Обзор', 'Сводка по складу'], stock: 
 function render() {
   if (!D) return;
   X = buildX(); renderNav();
-  $('title').firstChild.nodeValue = TITLES[page][0]; $('sub').textContent = TITLES[page][1];
+  $('title').firstChild.nodeValue = TITLES[page][0]; $('sub').textContent = page === 'home' ? new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }) : TITLES[page][1];
   const v = $('view');
   const same = lastPage === page; lastPage = page;   // тот же раздел (поиск, кнопки) — без повторной анимации
   v.classList.toggle('noanim', same);
   if (!same) { v.classList.remove('page'); void v.offsetWidth; v.classList.add('page'); }
+  const fa = document.activeElement, keep = fa && /^bc[lm]$/.test(fa.id) ? [fa.id, fa.selectionStart, fa.selectionEnd] : null;   // обновление данных не должно сбивать набор текста в форме сборки
   v.innerHTML = ({ home: homeHtml, stock: stockHtml, low: lowHtml, inv: invHtml, builds: buildsHtml, sales: salesHtml })[page]();
+  if (keep && $(keep[0])) { $(keep[0]).focus({ preventScroll: true }); $(keep[0]).setSelectionRange(keep[1], keep[2]); }
+  const row = v.querySelector('.chips.cats'), on = row && row.querySelector('.chip.on');
+  if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - 60;
   requestAnimationFrame(() => requestAnimationFrame(animate));
 }
 function animate() {
