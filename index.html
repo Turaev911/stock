@@ -253,6 +253,27 @@
   .seg button.on { background: #fff; color: var(--text); box-shadow: 0 2px 8px -2px rgba(10,60,130,.25); }
   /* Черновик сборки */
   .st.draft { background: rgba(120,90,220,.14); color: #6a4bd6; }
+
+  /* ===== Новый вид: меню внизу, понятные цвета действий ===== */
+  :root { --in: #15803d; }
+  .bnav { position: fixed; z-index: 6; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); height: 64px; display: flex; gap: 2px; padding: 4px; border-radius: 26px;
+    background: rgba(240,247,255,.88); border: 1px solid rgba(255,255,255,.7); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--edge), 0 14px 34px -14px rgba(10,60,130,.45); }
+  .bt { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 22px; color: var(--hint); font-size: 11px; font-weight: 600; line-height: 1; }
+  .bt svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .bt.on { background: rgba(10,122,255,.13); color: var(--btn); }
+  .bt i { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--btn); color: #fff; font: 700 10px/17px Onest, sans-serif; text-align: center; }
+  header { padding-bottom: 10px; } main { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .kb .bnav { display: none; }
+  #toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .vt { font-size: 26px; font-weight: 800; letter-spacing: -.5px; margin: 4px 4px 12px; }
+  .search svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--hint); stroke-width: 2.2; stroke-linecap: round; }
+  .op.sale, .op.in { color: #fff; font-size: 17px; font-weight: 700; padding: 17px 8px; border-color: transparent; }
+  .op.sale { background: var(--btn); } .op.in { background: var(--in); }
+  .btn.in { background: var(--in); } .btn.wo { background: var(--bad); }
+  .ops3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; } .ops3 .op { padding: 12px 4px; font-size: 14px; }
+  .mrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 6px; border-bottom: 1px solid var(--sep); text-align: left; }
+  .mrow:last-child { border-bottom: 0; } .mrow div { flex: 1; } .mrow b { display: block; font-size: 16px; } .mrow small { color: var(--hint); }
+  @media (min-width: 760px) { .bnav { left: 50%; right: auto; width: 520px; margin-left: -260px; } }
 </style>
 </head>
 <body>
@@ -260,13 +281,13 @@
   <header id="hdr" class="hidden">
     <div class="searchrow">
       <button class="iconbtn hidden" id="fs" title="Во весь экран (Esc — обратно в окно)">⛶</button>
-      <div class="search">🔎<input id="q" type="search" placeholder="Модель, P/N, объём…" autocomplete="off" enterkeyhint="search"></div>
+      <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="q" type="search" placeholder="Модель, P/N, объём…" autocomplete="off" enterkeyhint="search"></div>
       <button class="iconbtn" id="refresh" title="Обновить">⟳</button>
     </div>
-    <nav class="tabs" id="tabs"></nav>
   </header>
   <main id="main"><div class="empty">Загрузка склада…</div></main>
 </div>
+<nav class="bnav hidden" id="tabs"></nav>
 <div id="page" class="hidden"></div>
 <div id="shade" class="hidden"><div id="sheet"></div></div>
 <div id="toast" class="hidden"></div>
@@ -434,24 +455,53 @@ setInterval(() => {
 }, 5000);
 
 function fatal(msg) {
-  $('hdr').classList.add('hidden'); closePage(); closeSheet();
+  $('hdr').classList.add('hidden'); $('tabs').classList.add('hidden'); closePage(); closeSheet();
   $('main').innerHTML = '<div class="fatal"><div style="font-size:42px">📦</div><h2>Склад</h2><p>' + esc(msg) + '</p></div>';
 }
 
 /* ---------- вкладки ---------- */
+const TI = {
+  stock: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  sales: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
+  builds: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/>',
+  new: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>',
+};
+const VT = { low: 'Заканчивается', inv: 'Инвентаризация', sales: 'Журнал', builds: 'Сборки', new: 'Новый товар' };
 function renderTabs() {
   const ivN = D.inv ? invLeft().length : 0;
-  const t = [['stock', '📦 Склад'], ['low', '⚠️ Заканчивается'], ['inv', '🔎 Инвентаризация' + (ivN ? ' · ' + ivN : '')], ['sales', '📊 Журнал'], ['builds', '🛠 Сборки']];
-  if (canEdit()) t.push(['new', '➕ Новый']);
-  $('tabs').innerHTML = t.map(([k, l]) => '<button class="tab' + (view === k ? ' on' : '') + '" data-tab="' + k + '">' + l + '</button>').join('');
+  const t = [['stock', 'Склад'], ['sales', 'Журнал'], ['builds', 'Сборки']];
+  if (canEdit()) t.push(['new', 'Новый']);
+  t.push(['more', 'Ещё']);
+  const act = view === 'low' || view === 'inv' ? 'more' : view;
+  $('tabs').classList.remove('hidden');
+  $('tabs').innerHTML = t.map(([k, l]) => '<button class="bt' + (act === k ? ' on' : '') + '" data-tab="' + k + '"><svg viewBox="0 0 24 24">' + TI[k] + '</svg>' + l + (k === 'more' && ivN ? '<i>' + ivN + '</i>' : '') + '</button>').join('');
 }
-$('tabs').addEventListener('click', e => {
-  const b = e.target.closest('[data-tab]'); if (!b) return;
-  view = b.dataset.tab;
+function goTab(v) {
+  view = v;
   if (view !== 'stock') { query = ''; $('q').value = ''; }
   renderTabs(); renderMain(); window.scrollTo(0, 0);
   if (view === 'sales' && !report) loadReport(reportDays);
+}
+/* «Ещё»: разделы, которые нужны реже */
+function openMore() {
+  const low = D.items.filter(it => it.q > 0 && it.q <= D.lowQty).length;
+  const row = (k, l, m) => '<button class="mrow" data-more="' + k + '"><div><b>' + l + '</b><small>' + m + '</small></div><span style="color:var(--hint)">›</span></button>';
+  $('toast').classList.add('hidden');
+  openSheet('<h2>Ещё</h2>' + row('low', 'Заканчивается', low + ' поз. — пора докупить') +
+    row('inv', 'Инвентаризация', D.inv ? 'идёт, не проверены: ' + invLeft().length : 'сейчас не идёт'));
+  $('sheet').querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => { closeSheet(); goTab(b.dataset.more); }));
+}
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  if (b.dataset.tab === 'more') openMore(); else goTab(b.dataset.tab);
 });
+/* пока открыта клавиатура телефона — нижнее меню прячем, чтобы не закрывало поля */
+if (window.matchMedia && matchMedia('(pointer: coarse)').matches) {
+  const kb = e => /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !/^(checkbox|file)$/.test(e.target.type);
+  document.addEventListener('focusin', e => { if (kb(e)) document.body.classList.add('kb'); });
+  document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA)$/.test(a.tagName)) document.body.classList.remove('kb'); }, 50));
+}
 
 /* ---------- поиск ---------- */
 function search(text) {
@@ -514,6 +564,7 @@ function renderMain() {
   else if (view === 'sales') m.innerHTML = salesHtml();
   else if (view === 'new') m.innerHTML = newHtml();
   else if (view === 'builds') m.innerHTML = buildsHtml();
+  if (VT[view]) m.insertAdjacentHTML('afterbegin', '<div class="vt">' + VT[view] + '</div>');
 }
 
 function stockHtml() {
@@ -645,8 +696,8 @@ function renderItem() {
     (invRecOf(it) ? '<div class="kv"><span>Инвентаризация' + (invE(it) ? '' : ' (завершена)') + '</span><span style="color:var(--' + (it.ck ? 'ok' : 'warn') + ')">' + (it.ck ? '✔ проверен' : '⏳ не проверен') + '</span></div>' : '') + '</div>';
   if (invE(it) && !it.ck && canEdit()) h +='<div class="ops"><button class="op wide" data-ivok="1">✔ Всё верно — на месте ' + Math.max(0, it.q) + ' шт.</button></div>';
   if (canEdit()) {
-    h += '<div class="ops">' + ['sale', 'in', 'ret', 'wo'].map(k => '<button class="op" data-op="' + k + '">' + OPS[k].icon + ' ' + OPS[k].name + '</button>').join('') +
-      '<button class="op wide" data-op="cnt">' + OPS.cnt.icon + ' ' + OPS.cnt.name + ' (точное количество)</button></div>';
+    h += '<div class="ops">' + ['sale', 'in'].map(k => '<button class="op ' + k + '" data-op="' + k + '">' + OPS[k].name + '</button>').join('') + '</div><div class="ops3">' +
+      ['ret', 'wo', 'cnt'].map(k => '<button class="op" data-op="' + k + '">' + OPS[k].name + '</button>').join('') + '</div>';
   }
   const editable = canEdit() ? sh.cols.map(x => x.col) : [];
   let rows = '';
@@ -843,12 +894,12 @@ function invAsk(cmd, key) {
 /* операции: продажа / приход / возврат / списание / пересчёт */
 function openOp(code) {
   const op = OPS[code], it = cur;
-  openSheet('<h2>' + op.icon + ' ' + op.name + '</h2><div class="sub">' + esc(oneLine(it.n)) + '</div>' +
+  openSheet('<h2>' + op.name + '</h2><div class="sub">' + esc(oneLine(it.n)) + '</div>' +
     '<div class="lbl">' + (code === 'cnt' ? 'Сколько штук на самом деле?' : 'Сколько штук?') + '</div>' +
     '<div class="stepper"><button data-step="-1">−</button><input id="opq" type="number" inputmode="numeric" min="0" value="' + (code === 'cnt' ? Math.max(0, it.q) : 1) + '"><button data-step="1">+</button></div>' +
     '<div class="lbl">' + op.extra + '</div><input id="opx" class="inp" maxlength="200" autocomplete="off">' +
     '<div class="preview" id="opp"></div>' +
-    '<div class="btns"><button class="btn sec" data-cancel>Отмена</button><button class="btn" id="opok">✅ Подтвердить</button></div>');
+    '<div class="btns"><button class="btn sec" data-cancel>Отмена</button><button class="btn ' + code + '" id="opok">Подтвердить</button></div>');
   const upd = () => {
     const q = Math.floor(Number($('opq').value));
     const ok = q >= 0 && (code === 'cnt' || q > 0);
@@ -859,6 +910,7 @@ function openOp(code) {
       (after < 0 ? '<br><span style="color:var(--bad)">На складе только ' + it.q + ' шт.</span>' : '') +
       (lock ? '<br><span style="color:var(--bad)">' + rsv + ' шт. зарезервировано в черновиках сборок (' + rsvBy(it).map(x => '№' + x.no).join(', ') + '). Свободно: ' + Math.max(0, it.q - rsv) + ' шт.</span>' : '') : '';
     $('opok').disabled = !ok || after < 0 || lock;
+    $('opok').textContent = !ok ? 'Подтвердить' : ({ sale: 'Продать', in: 'Принять', ret: 'Вернуть', wo: 'Списать', cnt: 'Записать' })[code] + ' ' + q + ' шт.';
   };
   $('opq').addEventListener('input', upd);
   $('sheet').querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
