@@ -393,6 +393,12 @@
     #det { align-items: flex-end; padding: 0; } #det .box { max-width: none; border-radius: 28px 28px 0 0; max-height: 92vh; }
     #toast { bottom: 96px; width: max-content; }
   }
+
+  /* проверка записи после обрыва связи */
+  #gbar { position: fixed; z-index: 70; left: 50%; top: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 12px;
+    padding: 10px 10px 10px 16px; border-radius: 20px; background: #fff3dc; color: #6b3f00; font-size: 14px; line-height: 1.35; box-shadow: 0 12px 30px -10px rgba(90,50,0,.45); }
+  #gbar.hidden { display: none; }
+  #gbar button { flex: none; padding: 9px 14px; border-radius: 99px; background: #b45f00; color: #fff; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -408,7 +414,8 @@
     </div>
     <div id="view" class="page"></div>
     <div class="note" id="foot"></div>
-    <div id="toast" class="hidden"></div>
+    <div id="gbar" class="hidden" role="status"><span><b>Проверяю, записалась ли операция…</b><br>Не повторяйте её: ответ появится сам, когда будет связь.</span><button id="gnow">Проверить</button></div>
+<div id="toast" class="hidden"></div>
   </main>
 </div>
 <div id="det" class="hidden"></div>
@@ -654,6 +661,7 @@ async function doOp() {
     cur.q = j.qty;                                    // итог берём из таблицы (если кто-то успел изменить параллельно)
     opBusy = false; render(); renderDet(); toast(j.message);
   } catch (e) {
+    if (e.code === 'partial') { opBusy = false; onPartial(e); return; }
     const cur = curItem() || it;
     cur.q = prev.q; cur.s30 = prev.s30; cur.s60 = prev.s60; cur.ck = prev.ck;
     opBusy = false; render(); renderDet();
@@ -687,6 +695,8 @@ function openNewItem(si) {
   $('det').classList.remove('hidden');
   const f = document.querySelector('#nif .inp'); if (f) f.focus();
 }
+/* запись могла пройти наполовину: ничего не «возвращаем», а перечитываем таблицу */
+function onPartial(e) { if (e.code !== 'partial') return false; closeDet(); toast('⚠️ ' + e.message, 9000); load(true); return true; }
 async function doNewItem() {
   const si = Number($('nis').value), sh = D.sheets[si], fields = {};
   document.querySelectorAll('#nif [data-col]').forEach(i => { if (i.value.trim()) fields[i.dataset.col] = i.value.trim(); });
@@ -703,6 +713,7 @@ async function doNewItem() {
     if (k >= 0) { page = 'stock'; cat = k; limit = 150; render(); }
   } catch (e) {
     if (e.code === 'auth') { setToken(''); closeDet(); showLogin(e.message); return; }
+    if (onPartial(e)) return;
     b.disabled = false; b.textContent = 'Добавить товар'; toast('⚠️ ' + e.message);
   }
 }
@@ -733,6 +744,7 @@ async function doNewCat() {
     if (k >= 0) { page = 'stock'; cat = k; limit = 150; render(); }
   } catch (e) {
     if (e.code === 'auth') { setToken(''); closeDet(); showLogin(e.message); return; }
+    if (onPartial(e)) return;
     b.disabled = false; b.textContent = 'Создать раздел'; toast('⚠️ ' + e.message);
   }
 }
@@ -845,6 +857,7 @@ async function invDo() {
     await load(true);
   } catch (e) {
     if (e.code === 'auth') { setToken(''); closeDet(); showLogin(e.message); return; }
+    if (onPartial(e)) return;
     b.disabled = false; b.textContent = 'Повторить'; toast('⚠️ ' + e.message);
   }
 }
@@ -1161,9 +1174,9 @@ async function bSend(btn, req, done) {
   } catch (e) {
     bBusy = false;
     if (e.code === 'auth') { setToken(''); closeDet(); showLogin(e.message); return; }
-    const unsure = /Нет связи|ответила с ошибкой/.test(e.message);   // ответа нет — запись могла пройти: сначала проверить список, чтобы не собрать дважды
+    if (onPartial(e)) return;
     btn.disabled = false; btn.textContent = 'Повторить';
-    toast('⚠️ ' + e.message + (unsure ? ' Перед повтором проверьте список сборок: запись могла пройти.' : ''));
+    toast('⚠️ ' + e.message);
     if (/изменилась|не найден|Не хватает|уже/i.test(e.message)) load(true);
   }
 }
@@ -1302,17 +1315,80 @@ let memToken = '';   // запасной вариант, если браузер
 const getToken = () => { if (memToken) return memToken; try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
 const setToken = t => { memToken = t || ''; try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} };
 let toastT = 0;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 4000); }
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), ms || 4000); }
 
-async function api(body, timeoutMs) {
+/* ---------- защита от двойной записи ----------
+   У каждой записи свой номер. Нет ответа (оборвалась связь) — не говорим «не вышло», а спрашиваем таблицу, записалась ли операция с этим номером.
+   Номер хранится в браузере до ответа: если страницу закрыли, проверим при следующем открытии. */
+const WRITES = /^(op|new|newsheet|update|inv|build|buildsell|buildedit|buildfinish|builddel)$/, PEND_KEY = 'sklad_site_pend_v1';
+const pendAll = () => { try { return JSON.parse(localStorage.getItem(PEND_KEY) || '{}') || {}; } catch (e) { return {}; } };
+function pendSet(id, v) { try { const m = pendAll(); if (v) m[id] = v; else delete m[id]; localStorage.setItem(PEND_KEY, JSON.stringify(m)); } catch (e) {} }
+function newOid() { const a = new Uint8Array(12); crypto.getRandomValues(a); return Date.now().toString(36) + Array.from(a, x => ('0' + x.toString(16)).slice(-2)).join(''); }
+const pendName = p => p.action === 'op' ? OPS[p.code].name + ' ' + p.q + ' шт. — ' + oneLine(p.name).slice(0, 60)
+  : ({ new: 'Новый товар', newsheet: 'Новый раздел', update: 'Изменение данных', inv: 'Инвентаризация' })[p.action] || 'Сборка' + (p.no ? ' №' + p.no : '');
+let gBusy = false, gWait = 0, gKick = null;   // идёт запись; сколько операций проверяем; «проверить сейчас»
+function gBar() { $('gbar').classList.toggle('hidden', !gWait); }
+const gErr = (msg, code) => { const e = new Error(msg); if (code) e.code = code; return e; };
+async function guardSend(p, send) {
+  const quick = p.action === 'inv' && p.cmd === 'ok';   // «Всё верно» можно отмечать подряд
+  if (!quick && gBusy) throw gErr('Подождите: предыдущая операция ещё записывается.');
+  const id = newOid(), t = Date.now();
+  if (!quick) gBusy = true;
+  pendSet(id, { t: t, n: pendName(p) });
+  try {
+    try { const j = await send(Object.assign({}, p, { oid: id }), 60000); pendSet(id); return j; }
+    catch (e) { if (!e.net) { pendSet(id); throw e; } }
+    return await guardCheck(id, t, send);
+  } finally { if (!quick) gBusy = false; }
+}
+/* спрашиваем, пока не получим точный ответ */
+async function guardCheck(id, t, send) {
+  gWait++; gBar();
+  try {
+    for (let n = 0; ; n++) {
+      await new Promise(r => { const h = setTimeout(r, Math.min(10000, 1000 + n * 1500)); gKick = () => { clearTimeout(h); r(); }; });
+      let j;
+      try { j = await send({ action: 'opcheck', oid: id, age: Date.now() - t }, 40000); }
+      catch (e) {
+        if (e.code === 'auth' || e.code === 'noaccess') { gResumed = false; e.unk = true; e.message += ' Записалась ли последняя операция, проверим после входа.'; throw e; }   // номер остаётся
+        if (!e.net && /недоступно|Неизвестное действие/.test(e.message)) j = { state: 'lost' }; else continue;
+      }
+      pendSet(id);
+      if (j.state === 'done') return Object.assign({ ok: true }, j.out);
+      if (j.state === 'none') throw gErr(j.why || 'Не записалось: не было связи. Повторите операцию.');
+      throw gErr(j.state === 'partial' ? 'Операция могла записаться не полностью. Проверьте товар и «Журнал», прежде чем повторять.'
+        : 'Не удалось проверить, записалась ли операция. Посмотрите «Журнал», прежде чем повторять.', 'partial');
+    }
+  } finally { gWait--; gBar(); }
+}
+/* прошлое открытие страницы закончилось раньше ответа. Свежие номера не трогаем: их запрос может быть ещё в пути (или в соседней вкладке) */
+let gResumed = false;
+function guardResume(send) {
+  if (gResumed) return; gResumed = true;
+  const m = pendAll();
+  Object.keys(m).forEach(id => setTimeout(async () => {
+    if (!pendAll()[id]) return;   // ответ уже получен
+    let msg;
+    try { await guardCheck(id, m[id].t, send); msg = '✅ Прошлая операция записалась: ' + m[id].n; }
+    catch (e) { if (e.code === 'auth' || e.code === 'noaccess') { gResumed = false; return; }
+      msg = '⚠️ ' + m[id].n + '. ' + (e.code === 'partial' ? e.message : 'Прошлая операция не записалась. Повторите, если нужно.'); }
+    toast(msg, 9000); load(true);
+  }, Math.max(0, 75000 - (Date.now() - m[id].t))));
+}
+window.addEventListener('online', () => { if (gKick) gKick(); });
+document.addEventListener('click', e => { if (e.target.closest('#gnow') && gKick) gKick(); });
+
+const siteSend = (p, ms) => apiRaw(Object.assign({}, p, { token: getToken() }), ms);
+const api = (body, timeoutMs) => WRITES.test(body.action) ? guardSend(body, siteSend) : apiRaw(body, timeoutMs);
+async function apiRaw(body, timeoutMs) {
   let res;
   const ctl = timeoutMs && window.AbortController ? new AbortController() : null;
   const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : 0;
   try { res = await fetch(API_URL + '?api=1', { method: 'POST', body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined }); }
-  catch (e) { clearTimeout(timer); throw new Error('Нет связи с таблицей. Проверьте интернет.'); }
-  clearTimeout(timer);
+  catch (e) { clearTimeout(timer); const x = new Error('Нет связи с таблицей. Проверьте интернет.'); x.net = true; throw x; }
   let j;
-  try { j = await res.json(); } catch (e) { throw new Error('Таблица ответила с ошибкой. Попробуйте ещё раз.'); }
+  try { j = await res.json(); } catch (e) { const x = new Error('Таблица ответила с ошибкой. Попробуйте ещё раз.'); x.net = true; throw x; }   // net: точного ответа нет
+  finally { clearTimeout(timer); }
   if (!j.ok) { const err = new Error(j.error || 'Ошибка'); err.code = j.code; throw err; }
   return j;
 }
@@ -1373,7 +1449,7 @@ async function load(silent, n) {
     $('whoName').textContent = D.me.name + ' · ' + D.me.role; $('ava').textContent = (D.me.name || '?').trim().charAt(0).toUpperCase();
     const t = new Date(); $('foot').textContent = 'Данные из таблицы · обновлено ' + t.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ' · изменения из бота и мини-приложения появляются здесь сами через несколько секунд';
     if (lastPage === '') { const p = location.hash.slice(1); if (PAGES.some(x => x[0] === p)) page = p; }
-    render(); refreshDet();
+    render(); refreshDet(); guardResume(siteSend);
     if (!silent) toast('✅ Данные загружены');
   } catch (e) {
     if (e.code === 'auth') { setToken(''); showLogin(e.message); }
@@ -1392,7 +1468,7 @@ $('logout').addEventListener('click', () => {
   if (t) api({ action: 'weblogout', token: t }).catch(() => {});   // и на сервере сессию закрываем
   showLogin('Вы вышли с сайта.');
 });
-setInterval(() => { if (!document.hidden && getToken() && D && !window.DEMO_DATA && !opBusy && !invBusy) load(true); }, 60000);   // полное обновление (журнал, продажи, ручные правки в таблице)
+setInterval(() => { if (!document.hidden && getToken() && D && !window.DEMO_DATA && !opBusy && !invBusy && !gBusy) load(true); }, 60000);   // полное обновление (журнал, продажи, ручные правки в таблице)
 /* Вернулись на вкладку сайта (компьютер спал, была открыта другая вкладка) — сразу перечитываем склад: пока вкладка была скрыта, опрос стоял,
    а в мини-приложении или боте могли начать/завершить инвентаризацию или что-то отметить. */
 let pollKick = false;
